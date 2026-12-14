@@ -8,21 +8,21 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.10"/>
-        <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3"/>
+        <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+        <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
     </ItemGroup>
 
     <ItemGroup>
-        <Compile Remove="Tests\**"/>
-        <EmbeddedResource Remove="Tests\**"/>
-        <None Remove="Tests\**"/>
+        <Compile Remove="Tests\**" />
+        <EmbeddedResource Remove="Tests\**" />
+        <None Remove="Tests\**" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Logging\TCSystem.Logging.csproj"/>
-        <ProjectReference Include="..\MetaData\TCSystem.MetaData.csproj"/>
-        <ProjectReference Include="..\Thread\TCSystem.Thread.csproj"/>
+        <ProjectReference Include="..\Logging\TCSystem.Logging.csproj" />
+        <ProjectReference Include="..\MetaData\TCSystem.MetaData.csproj" />
+        <ProjectReference Include="..\Thread\TCSystem.Thread.csproj" />
     </ItemGroup>
 
-    <Import Project="..\Packaging.props"/>
+    <Import Project="..\Packaging.props" />
 </Project>
