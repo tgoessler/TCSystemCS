@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -29,20 +29,26 @@ using TCSystem.Util;
 
 namespace TCSystem.MetaData;
 
-public sealed class Location(Address address, GpsPoint point) : IEquatable<Location>
+/// <summary>Combines a textual address with a GPS point.</summary>
+/// <param name="_address">The textual address.</param>
+/// <param name="_point">The GPS point.</param>
+public sealed class Location(Address _address, GpsPoint _point) : IEquatable<Location>
 {
 #region Public
 
+    /// <inheritdoc />
     public override bool Equals(object obj)
     {
         return EqualsUtil.Equals(this, obj as Location, EqualsImp);
     }
 
+    /// <inheritdoc />
     public bool Equals(Location other)
     {
         return EqualsUtil.Equals(this, other, EqualsImp);
     }
 
+    /// <inheritdoc />
     public override int GetHashCode()
     {
         unchecked
@@ -53,28 +59,40 @@ public sealed class Location(Address address, GpsPoint point) : IEquatable<Locat
         }
     }
 
+    /// <summary>Serializes the location to compact JSON.</summary>
+    /// <returns>The serialized location.</returns>
     public string ToJsonString()
     {
         return ToJson().ToString(Formatting.None);
     }
 
+    /// <summary>Serializes the location to indented JSON.</summary>
+    /// <returns>The formatted JSON.</returns>
     public override string ToString()
     {
         return ToJson().ToString(Formatting.Indented);
     }
 
+    /// <summary>Deserializes a location from JSON.</summary>
+    /// <returns>The location, or <see langword="null" /> for null or empty input.</returns>
     public static Location FromJsonString(string jsonString)
     {
         return string.IsNullOrEmpty(jsonString) ? null : FromJson(JObject.Parse(jsonString));
     }
 
-    public Address Address { get; } = address ?? Address.Undefined;
-    public GpsPoint Point { get; } = point ?? GpsPoint.Undefined;
+    /// <summary>Gets the address, or <see cref="Address.Undefined" />.</summary>
+    public Address Address => _address ?? Address.Undefined;
 
+    /// <summary>Gets the GPS point, or <see cref="GpsPoint.Undefined" />.</summary>
+    public GpsPoint Point => _point ?? GpsPoint.Undefined;
 
+    /// <summary>Gets whether both the GPS point and at least one address part are set.</summary>
     public bool IsAllSet => Point.IsSet && Address.IsSet;
+
+    /// <summary>Gets whether either the GPS point or at least one address part is set.</summary>
     public bool IsSet => Point.IsSet || Address.IsSet;
 
+    /// <summary>Gets the sentinel location with no address or GPS point.</summary>
     public static Location NoLocation { get; } = new(Address.Undefined, GpsPoint.Undefined);
 
 #endregion

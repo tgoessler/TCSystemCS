@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -26,7 +26,7 @@ using System;
 
 namespace TCSystem.Thread;
 
-internal readonly struct AsyncUpdateScope(IAsyncUpdateHelper asyncUpdateHelper) : IDisposable
+internal readonly struct AsyncUpdateScope(IAsyncUpdateHelper _asyncUpdateHelper) : IDisposable
 {
 #region Public
 
@@ -34,12 +34,6 @@ internal readonly struct AsyncUpdateScope(IAsyncUpdateHelper asyncUpdateHelper) 
     {
         _asyncUpdateHelper.EndUpdate();
     }
-
-#endregion
-
-#region Private
-
-    private readonly IAsyncUpdateHelper _asyncUpdateHelper = asyncUpdateHelper;
 
 #endregion
 }

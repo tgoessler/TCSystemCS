@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -29,7 +29,7 @@ using TCSystem.MetaData;
 
 namespace TCSystem.MetaDataDB;
 
-internal sealed class DB2Tags(DB2Instance instance) : DB2Constants
+internal sealed class DB2Tags(DB2Instance _instance) : DB2Constants
 {
 #region Public
 
@@ -59,10 +59,10 @@ internal sealed class DB2Tags(DB2Instance instance) : DB2Constants
             command.Connection = _instance.Connection;
             // create a query which select all IdTag and order them by date of the last file with this tag
             command.CommandText = $"SELECT DISTINCT {IdTag} FROM {TableTags} " +
-                      $"    INNER JOIN {TableFileTags} ON {TableTags}.{IdTagId}={TableFileTags}.{IdTagId} " +
-                      $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFileTags}.{IdFileId} " +
-                      $"{filterCommand} " +
-                      $"ORDER by {TableFileData}.{IdDateTaken} ASC;";
+                                  $"    INNER JOIN {TableFileTags} ON {TableTags}.{IdTagId}={TableFileTags}.{IdTagId} " +
+                                  $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFileTags}.{IdFileId} " +
+                                  $"{filterCommand} " +
+                                  $"ORDER by {TableFileData}.{IdDateTaken} ASC;";
 
             command.Parameters.AddWithValue("@Filter", filter);
             using (SqliteDataReader reader = command.ExecuteReader())
@@ -132,20 +132,14 @@ internal sealed class DB2Tags(DB2Instance instance) : DB2Constants
 
     public void SetTags(long fileId, IReadOnlyList<string> newTags, IReadOnlyList<string> oldTags, SqliteTransaction transaction)
     {
-        foreach (string tag in newTags)
+        foreach (var tag in newTags.Where(tag => !oldTags.Contains(tag)))
         {
-            if (!oldTags.Contains(tag))
-            {
-                AddTag(fileId, tag, transaction);
-            }
+            AddTag(fileId, tag, transaction);
         }
 
-        foreach (string tag in oldTags)
+        foreach (var tag in oldTags.Where(tag => !newTags.Contains(tag)))
         {
-            if (!newTags.Contains(tag))
-            {
-                RemoveTag(fileId, tag, transaction);
-            }
+            RemoveTag(fileId, tag, transaction);
         }
     }
 
@@ -288,8 +282,6 @@ internal sealed class DB2Tags(DB2Instance instance) : DB2Constants
         command.Parameters.AddWithValue($"@{IdFileId}", fileId);
         command.Parameters.AddWithValue($"@{IdTagId}", tagId);
     }
-
-    private readonly DB2Instance _instance = instance;
 
 #endregion
 }

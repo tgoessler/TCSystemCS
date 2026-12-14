@@ -355,3 +355,10 @@ coverage.*opencover.xml
 *.db
 *.db-shm
 *.db-wal
+
+# sonar
+.sonarqube
+
+# DocFX generated output
+/docs/api/
+/docs/_site/

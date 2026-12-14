@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -29,7 +29,7 @@ using TCSystem.MetaData;
 
 namespace TCSystem.MetaDataDB;
 
-internal sealed class DB2Locations(DB2Instance instance) : DB2Constants
+internal sealed class DB2Locations(DB2Instance _instance) : DB2Constants
 {
 #region Public
 
@@ -380,18 +380,16 @@ internal sealed class DB2Locations(DB2Instance instance) : DB2Constants
     private static GpsPoint ReadGpsPoint(SqliteDataReader reader, int startIndex)
     {
         FixedPoint32? altitude = null;
-        if (reader.GetString(startIndex+2).Length > 0)
+        if (reader.GetString(startIndex + 2).Length > 0)
         {
-            altitude = new FixedPoint32(reader.GetInt32(startIndex+2));
+            altitude = new FixedPoint32(reader.GetInt32(startIndex + 2));
         }
 
         return new(
-            GpsPosition.FromString(reader.GetString(startIndex+0)),
-            GpsPosition.FromString(reader.GetString(startIndex+1)),
+            GpsPosition.FromString(reader.GetString(startIndex + 0)),
+            GpsPosition.FromString(reader.GetString(startIndex + 1)),
             altitude);
     }
-
-    private readonly DB2Instance _instance = instance;
 
 #endregion
 }

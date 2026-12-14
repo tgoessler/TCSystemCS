@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -27,7 +27,7 @@ using Microsoft.Data.Sqlite;
 
 namespace TCSystem.MetaDataDB;
 
-internal sealed class DB2NotThisPerson(DB2Instance instance) : DB2Constants
+internal sealed class DB2NotThisPerson(DB2Instance _instance) : DB2Constants
 {
 #region Public
 
@@ -87,12 +87,6 @@ internal sealed class DB2NotThisPerson(DB2Instance instance) : DB2Constants
             command.ExecuteNonQuery();
         }
     }
-
-#endregion
-
-#region Private
-
-    private readonly DB2Instance _instance = instance;
 
 #endregion
 }

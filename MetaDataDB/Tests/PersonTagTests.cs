@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -72,6 +72,23 @@ public class PersonTagTests : DBSetup
 
         Assert.That(DBReadOnly.GetNumFiles(), Is.EqualTo(1));
         AssertImageDataNotEqual(data, DBReadOnly.GetMetaData(TestData.Image2.FileName));
+    }
+
+    [TestCase(FaceQuality.Unusable)]
+    [TestCase(FaceQuality.Excellent)]
+    public void ChangePersonFaceQuality(FaceQuality faceQuality)
+    {
+        Image data = DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
+
+        PersonTag personTag = data.PersonTags[1];
+        data = Image.ChangePersonTagFaceQuality(data, personTag, faceQuality);
+        DB.AddMetaData(data, DateTimeOffset.Now);
+
+        Assert.That(DBReadOnly.GetNumFiles(), Is.EqualTo(1));
+        Image readBack = DBReadOnly.GetMetaData(TestData.Image2.FileName);
+        AssertImageDataNotEqual(data, readBack);
+        PersonTag readBackPersonTag = readBack.PersonTags.Single(pt => pt.Face.Id == personTag.Face.Id);
+        Assert.That(readBackPersonTag.Face.FaceQuality, Is.EqualTo(faceQuality));
     }
 
     [Test]

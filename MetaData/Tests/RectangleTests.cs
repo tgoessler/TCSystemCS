@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -42,7 +42,14 @@ public class RectangleTests
     }
 
     [Test]
-    public void FromFloatTest() { }
+    public void FromFloatTest()
+    {
+        Rectangle r = Rectangle.FromFloat(1.0f, 2.0f, 3.0f, 4.0f);
+        Assert.That(r.X, Is.EqualTo(new FixedPoint32(1.0f)));
+        Assert.That(r.Y, Is.EqualTo(new FixedPoint32(2.0f)));
+        Assert.That(r.W, Is.EqualTo(new FixedPoint32(3.0f)));
+        Assert.That(r.H, Is.EqualTo(new FixedPoint32(4.0f)));
+    }
 
     [Test]
     public void FromJsonStringTest()
@@ -60,7 +67,18 @@ public class RectangleTests
     }
 
     [Test]
-    public void FromRawValuesTest() { }
+    public void FromRawValuesTest()
+    {
+        Rectangle r = Rectangle.FromRawValues(10, 20, 30, 40);
+        Assert.That(r.X, Is.EqualTo(new FixedPoint32(10)));
+        Assert.That(r.Y, Is.EqualTo(new FixedPoint32(20)));
+        Assert.That(r.W, Is.EqualTo(new FixedPoint32(30)));
+        Assert.That(r.H, Is.EqualTo(new FixedPoint32(40)));
+        Assert.That(r.Left, Is.EqualTo(new FixedPoint32(10)));
+        Assert.That(r.Top, Is.EqualTo(new FixedPoint32(20)));
+        Assert.That(r.Right, Is.EqualTo(new FixedPoint32(40)));
+        Assert.That(r.Bottom, Is.EqualTo(new FixedPoint32(60)));
+    }
 
     [Test]
     public void GetHashCodeTest()
@@ -130,11 +148,30 @@ public class RectangleTests
 
         rect = Rectangle.FromRawValues(10, 5, 30, 40);
         Assert.That(rect.Diameter, Is.EqualTo(new FixedPoint32(50)));
+
+        rect = Rectangle.FromFloat(0, 0, 1, 1);
+        Assert.That(rect.Diameter.Value, Is.EqualTo(Math.Sqrt(2)).Within(0.0001));
     }
 
     [Test]
-    public void RectangleTest() { }
+    public void RectangleTest()
+    {
+        var r = new Rectangle(new(1), new(2), new(3), new(4));
+        Assert.That(r.X, Is.EqualTo(new FixedPoint32(1)));
+        Assert.That(r.Y, Is.EqualTo(new FixedPoint32(2)));
+        Assert.That(r.W, Is.EqualTo(new FixedPoint32(3)));
+        Assert.That(r.H, Is.EqualTo(new FixedPoint32(4)));
+        var rCopy = new Rectangle(r.X, r.Y, r.W, r.H);
+        Assert.That(r == rCopy, Is.True);
+        Assert.That(r != TestData.RectangleZero, Is.True);
+    }
 
     [Test]
-    public void ToStringTest() { }
+    public void ToStringTest()
+    {
+        var str = TestData.Rectangle1.ToString();
+        Assert.That(str, Is.Not.Empty);
+        // Format is "{X}, {Y}, {W}, {H}"
+        Assert.That(str, Does.Contain(","));
+    }
 }

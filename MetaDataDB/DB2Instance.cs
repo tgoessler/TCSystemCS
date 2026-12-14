@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -39,6 +39,7 @@ internal sealed class DB2Instance : DB2Constants
         try
         {
             Log.Instance.Info($"Open Database '{fileName}:readOnly={readOnly}'");
+            AppContext.SetSwitch("Microsoft.Data.Sqlite.Pre10TimeZoneHandling", isEnabled: true);
 
             _fileName = fileName;
             ReadOnly = readOnly;
@@ -438,6 +439,7 @@ internal sealed class DB2Instance : DB2Constants
                                   $"{IdRectangleW} INTEGER, " +
                                   $"{IdRectangleH} INTEGER, " +
                                   $"{IdFaceMode} INTEGER DEFAULT {(int)FaceMode.Undefined}, " +
+                                  $"{IdFaceQuality} INTEGER DEFAULT {(int)FaceQuality.Normal}, " +
                                   $"{IdVisible} INTEGER DEFAULT 1, " +
                                   $"{IdFaceDescriptor} BLOB " +
                                   ");";
@@ -536,6 +538,15 @@ internal sealed class DB2Instance : DB2Constants
             ExecuteNonQuery($"ALTER TABLE {TableFileFaces} ADD {IdVisible} INTEGER DEFAULT 1;", transaction);
 
             UpdateDbVersion(transaction, Version12);
+        }
+
+        if (Version == Version12)
+        {
+            transaction ??= BeginTransaction();
+
+            ExecuteNonQuery($"ALTER TABLE {TableFileFaces} ADD {IdFaceQuality} INTEGER DEFAULT {(int)FaceQuality.Normal};", transaction);
+
+            UpdateDbVersion(transaction, Version13);
         }
 
         if (Version != CurrentVersion)

@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -30,7 +30,7 @@ using TCSystem.MetaData;
 
 namespace TCSystem.MetaDataDB;
 
-internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
+internal sealed class DB2Persons(DB2Instance _instance) : DB2Constants
 {
 #region Public
 
@@ -128,7 +128,7 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
             command.Connection = _instance.Connection;
             command.CommandText =
                 $"SELECT {TablePersons}.{IdPersonId}, {TablePersons}.{IdName}, {TablePersons}.{IdEmailDigest}, {TablePersons}.{IdLiveId}, {TablePersons}.{IdSourceId}, " +
-                $"{IdFaceId}, {IdRectangleX}, {IdRectangleY}, {IdRectangleW}, {IdRectangleH}, {IdFaceMode}, {IdVisible}, {IdFaceDescriptor} " +
+                $"{IdFaceId}, {IdRectangleX}, {IdRectangleY}, {IdRectangleW}, {IdRectangleH}, {IdFaceMode}, {IdFaceQuality}, {IdVisible}, {IdFaceDescriptor} " +
                 $"FROM {TableFileFaces} " +
                 $"    INNER JOIN {TablePersons} ON {TablePersons}.{IdPersonId} = {TableFileFaces}.{IdPersonId} " +
                 $"WHERE {IdFileId}=@{IdFileId}{AddVisibleWhere(visibleOnly)};";
@@ -296,7 +296,7 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
             command.Connection = _instance.Connection;
             command.CommandText = "SELECT " +
                                   $"{TablePersons}.{IdPersonId}, {TablePersons}.{IdName}, {TablePersons}.{IdEmailDigest}, {TablePersons}.{IdLiveId}, {TablePersons}.{IdSourceId}, " +
-                                  $"{IdFaceId}, {IdRectangleX}, {IdRectangleY}, {IdRectangleW}, {IdRectangleH}, {IdFaceMode}, {IdVisible}, {IdFaceDescriptor}, " +
+                                  $"{IdFaceId}, {IdRectangleX}, {IdRectangleY}, {IdRectangleW}, {IdRectangleH}, {IdFaceMode}, {IdFaceQuality}, {IdVisible}, {IdFaceDescriptor}, " +
                                   $"{TableFiles}.{IdFileName} " +
                                   $"FROM {TableFileFaces} " +
                                   $"    INNER JOIN {TablePersons} ON {TablePersons}.{IdPersonId}={TableFileFaces}.{IdPersonId} " +
@@ -311,8 +311,11 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
                 var fileAndPersonTags = new List<FileAndPersonTag>();
                 while (reader.HasRows && reader.Read())
                 {
-                    fileAndPersonTags.Add(new(reader.GetString(13),
-                        ReadPersonTag(0, reader)));
+                    var personTag = ReadPersonTag(0, reader);
+                    if (!visibleOnly || personTag.Face.Visible)
+                    {
+                        fileAndPersonTags.Add(new(reader.GetString(14), personTag));
+                    }
                 }
 
                 return fileAndPersonTags;
@@ -342,11 +345,12 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
         {
             command.Connection = _instance.Connection;
             command.CommandText =
-                $"SELECT {TableFiles}.{IdFileId}, {IdFaceId}, {TablePersons}.{IdPersonId}, {IdFaceMode}, {IdFaceDescriptor} " +
+                $"SELECT {TableFiles}.{IdFileId}, {IdFaceId}, {TablePersons}.{IdPersonId}, {IdFaceMode}, {IdFaceQuality}, {IdFaceDescriptor} " +
                 $"FROM {TableFileFaces} " +
                 $"    INNER JOIN {TablePersons} ON {TablePersons}.{IdPersonId}={TableFileFaces}.{IdPersonId} " +
                 $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileFaces}.{IdFileId} " +
-                $"WHERE {IdFaceDescriptor} != \"\"{AddVisibleWhere(visibleOnly)};";
+                $"WHERE {IdFaceDescriptor} != @{IdFaceDescriptor}{AddVisibleWhere(visibleOnly)};";
+            command.Parameters.AddWithValue($"@{IdFaceDescriptor}", string.Empty);
             command.Parameters.AddWithValue($"@{IdVisible}", visibleOnly ? 1 : 0);
             using (SqliteDataReader reader = command.ExecuteReader())
             {
@@ -357,7 +361,8 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
                         reader.GetInt64(1),
                         reader.GetInt64(2),
                         (FaceMode)reader.GetInt64(3),
-                        ReadFaceDescriptor(4, reader)));
+                        (FaceQuality)reader.GetInt64(4),
+                        ReadFaceDescriptor(5, reader)));
                 }
 
                 return faceInfos;
@@ -372,7 +377,7 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
             command.Connection = _instance.Connection;
             command.CommandText = "SELECT " +
                                   $"{TablePersons}.{IdPersonId}, {TablePersons}.{IdName}, {TablePersons}.{IdEmailDigest}, {TablePersons}.{IdLiveId}, {TablePersons}.{IdSourceId}, " +
-                                  $"{IdFaceId}, {IdRectangleX}, {IdRectangleY}, {IdRectangleW}, {IdRectangleH}, {IdFaceMode}, {IdVisible}, {IdFaceDescriptor}, " +
+                                  $"{IdFaceId}, {IdRectangleX}, {IdRectangleY}, {IdRectangleW}, {IdRectangleH}, {IdFaceMode}, {IdFaceQuality}, {IdVisible}, {IdFaceDescriptor}, " +
                                   $"{TableFiles}.{IdFileName} " +
                                   $"FROM {TableFileFaces} " +
                                   $"    INNER JOIN {TablePersons} ON {TablePersons}.{IdPersonId}={TableFileFaces}.{IdPersonId} " +
@@ -385,7 +390,7 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
                 FileAndPersonTag fileAndPersonTag = null;
                 if (reader.HasRows && reader.Read())
                 {
-                    fileAndPersonTag = new(reader.GetString(13),
+                    fileAndPersonTag = new(reader.GetString(14),
                         ReadPersonTag(0, reader));
                 }
 
@@ -422,9 +427,10 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
         if (rect.W.RawValue > 0 && rect.H.RawValue > 0)
         {
             var faceMode = (FaceMode)reader.GetInt32(start + 5);
-            bool visible = reader.GetInt32(start + 6) == 1;
-            IEnumerable<FixedPoint64> faceDescriptor = ReadFaceDescriptor(start + 7, reader);
-            face = new(faceId, rect, faceMode, visible, faceDescriptor);
+            var faceQuality = (FaceQuality)reader.GetInt32(start + 6);
+            bool visible = reader.GetInt32(start + 7) == 1;
+            FixedPoint64[] faceDescriptor = ReadFaceDescriptor(start + 8, reader);
+            face = new(faceId, rect, faceMode, faceQuality, visible, faceDescriptor);
         }
         else
         {
@@ -433,6 +439,7 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
                     new(0),
                     new(0)),
                 FaceMode.Undefined,
+                FaceQuality.Normal,
                 false,
                 null);
         }
@@ -440,11 +447,11 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
         return face;
     }
 
-    private static IEnumerable<FixedPoint64> ReadFaceDescriptor(int start, SqliteDataReader reader)
+    private static FixedPoint64[] ReadFaceDescriptor(int start, SqliteDataReader reader)
     {
         string faceDescriptorString = reader.GetString(start);
-        IEnumerable<FixedPoint64> faceDescriptor = faceDescriptorString.Length > 0 ?
-            faceDescriptorString.Split(',').Select(s => new FixedPoint64(long.Parse(s, CultureInfo.InvariantCulture))) :
+        var faceDescriptor = faceDescriptorString.Length > 0 ?
+            faceDescriptorString.Split(',').Select(s => new FixedPoint64(long.Parse(s, CultureInfo.InvariantCulture))).ToArray() :
             null;
         return faceDescriptor;
     }
@@ -468,9 +475,9 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
             command.Transaction = transaction;
             command.Connection = _instance.Connection;
             command.CommandText = $"INSERT INTO {TableFileFaces} " + "" +
-                                  $"( {IdFileId},  {IdPersonId},  {IdRectangleX},  {IdRectangleY},  {IdRectangleW},  {IdRectangleH},  {IdFaceMode},  {IdVisible}, {IdFaceDescriptor})" +
+                                  $"( {IdFileId},  {IdPersonId},  {IdRectangleX},  {IdRectangleY},  {IdRectangleW},  {IdRectangleH},  {IdFaceMode},  {IdFaceQuality},  {IdVisible}, {IdFaceDescriptor})" +
                                   "VALUES " +
-                                  $"(@{IdFileId}, @{IdPersonId}, @{IdRectangleX}, @{IdRectangleY}, @{IdRectangleW}, @{IdRectangleH}, @{IdFaceMode}, @{IdVisible}, @{IdFaceDescriptor});";
+                                  $"(@{IdFileId}, @{IdPersonId}, @{IdRectangleX}, @{IdRectangleY}, @{IdRectangleW}, @{IdRectangleH}, @{IdFaceMode}, @{IdFaceQuality}, @{IdVisible}, @{IdFaceDescriptor});";
             AddFaceParameters(fileId, personId, face, command);
             command.ExecuteNonQuery();
         }
@@ -490,6 +497,7 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
                                   $"    {IdRectangleW}=@{IdRectangleW}," +
                                   $"    {IdRectangleH}=@{IdRectangleH}," +
                                   $"    {IdFaceMode}=@{IdFaceMode}," +
+                                  $"    {IdFaceQuality}=@{IdFaceQuality}," +
                                   $"    {IdVisible}=@{IdVisible}," +
                                   $"    {IdFaceDescriptor}=@{IdFaceDescriptor} " +
                                   $"WHERE {IdFaceId}=@{IdFaceId};";
@@ -529,6 +537,7 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
         command.Parameters.AddWithValue($"@{IdRectangleW}", face.Rectangle.W.RawValue);
         command.Parameters.AddWithValue($"@{IdRectangleH}", face.Rectangle.H.RawValue);
         command.Parameters.AddWithValue($"@{IdFaceMode}", (int)face.FaceMode);
+        command.Parameters.AddWithValue($"@{IdFaceQuality}", (int)face.FaceQuality);
         command.Parameters.AddWithValue($"@{IdVisible}", face.Visible ? 1 : 0);
         IEnumerable<string> faceDescriptorStringValues = face.HasFaceDescriptor ?
             face.FaceDescriptor.Select(v => v.RawValue.ToString(CultureInfo.InvariantCulture)) :
@@ -562,8 +571,6 @@ internal sealed class DB2Persons(DB2Instance instance) : DB2Constants
         command.Parameters.AddWithValue($"@{IdLiveId}", person.LiveId);
         command.Parameters.AddWithValue($"@{IdSourceId}", person.SourceId);
     }
-
-    private readonly DB2Instance _instance = instance;
 
 #endregion
 }

@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -36,6 +36,7 @@ public static class TestUtil
         string jsonString = toJson(data1);
         TData jsonData = fromJson(jsonString);
         Assert.That(jsonData, Is.EqualTo(data1));
+        Assert.That(jsonString, Is.EqualTo(toJson(jsonData)));
     }
 
     public static void GetHashCodeTest<TData>(TData dataZero, TData data1, TData data2, TData copyOfData1)

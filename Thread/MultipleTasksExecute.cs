@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -28,7 +28,7 @@ using System.Threading.Tasks;
 
 namespace TCSystem.Thread;
 
-internal sealed class MultipleTasksExecute(int maxNumberOfTasks) : IMultipleTasksExecute
+internal sealed class MultipleTasksExecute(int _maxNumberOfTasks) : IMultipleTasksExecute
 {
 #region Public
 
@@ -52,9 +52,25 @@ internal sealed class MultipleTasksExecute(int maxNumberOfTasks) : IMultipleTask
         WaitAllDoneInternal(token);
     }
 
-    #endregion
+#endregion
 
-    #region Private
+#region Private
+
+    private void WaitAllDoneInternal(CancellationToken? token)
+    {
+        while (_semaphore.CurrentCount != _maxNumberOfTasks)
+        {
+            if (token.HasValue)
+            {
+                Task.Delay(100).Wait(token.Value);
+            }
+            else
+            {
+                Task.Delay(100).Wait();
+            }
+        }
+    }
+
     private void ExecuteCommandInternal(Action action, CancellationToken? token)
     {
         if (token.HasValue)
@@ -79,23 +95,7 @@ internal sealed class MultipleTasksExecute(int maxNumberOfTasks) : IMultipleTask
         });
     }
 
-    public void WaitAllDoneInternal(CancellationToken? token)
-    {
-        while(_semaphore.CurrentCount != maxNumberOfTasks)
-        {   
-            if (token.HasValue)
-            {
-                Task.Delay(100).Wait(token.Value);
-            }
-            else
-            {
-                Task.Delay(100).Wait();
-            }
-            
-        }
-    }
-
-    private readonly SemaphoreSlim _semaphore = new(maxNumberOfTasks, maxNumberOfTasks);
+    private readonly SemaphoreSlim _semaphore = new(_maxNumberOfTasks, _maxNumberOfTasks);
 
 #endregion
 }

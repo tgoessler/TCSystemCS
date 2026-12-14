@@ -9,8 +9,8 @@
 //     *      ***   ***    *     **   **   **   *   *
 //                         *
 // *******************************************************************************
-//  see https://github.com/ThE-TiGeR/TCSystemCS for details.
-//  Copyright (C) 2003 - 2024 Thomas Goessler. All Rights Reserved.
+//  see https://github.com/tgoessler/TCSystemCS for details.
+//  Copyright (C) 2003 - 2026 Thomas Goessler. All Rights Reserved.
 // *******************************************************************************
 // 
 //  TCSystem is the legal property of its developers.
@@ -27,6 +27,7 @@ using Newtonsoft.Json.Linq;
 
 namespace TCSystem.MetaData;
 
+/// <summary>Provides the internal JSON date-time representation used by metadata serialization.</summary>
 public static class DateTimeHelper
 {
 #region Internal
