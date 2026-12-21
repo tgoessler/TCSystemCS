@@ -34,24 +34,34 @@ public interface IWorkerThread
 #region Public
 
     /// <summary>Queues an action for execution.</summary>
+    /// <param name="action">The action to queue.</param>
     void ExecuteCommand(Action action);
 
     /// <summary>Queues an action with a message used when logging failures.</summary>
+    /// <param name="action">The action to queue.</param>
+    /// <param name="message">The diagnostic message logged if the action fails.</param>
     void ExecuteCommand(Action action, string message);
 
     /// <summary>Removes queued actions that have not started.</summary>
     void ClearOpenCommands();
 
     /// <summary>Asynchronously acquires the queue lock and queues an action.</summary>
+    /// <param name="action">The action to queue.</param>
+    /// <returns>A task that completes once the action has been queued.</returns>
     Task ExecuteCommandAsync(Action action);
 
     /// <summary>Asynchronously acquires the queue lock and queues an action with a diagnostic message.</summary>
+    /// <param name="action">The action to queue.</param>
+    /// <param name="message">The diagnostic message logged if the action fails.</param>
+    /// <returns>A task that completes once the action has been queued.</returns>
     Task ExecuteCommandAsync(Action action, string message);
 
     /// <summary>Asynchronously acquires the queue lock and removes actions that have not started.</summary>
+    /// <returns>A task that completes once pending actions have been cleared.</returns>
     Task ClearOpenCommandsAsync();
 
     /// <summary>Stops the worker, clears pending actions, and waits for the thread to terminate.</summary>
+    /// <param name="timeOut">Optional maximum time to wait for the worker thread to exit, or <see langword="null" /> to wait indefinitely.</param>
     void StopThread(TimeSpan? timeOut = null);
 
     /// <summary>Occurs on the worker thread before its first action executes.</summary>

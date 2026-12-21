@@ -31,16 +31,18 @@ public interface IAsyncUpdateHelper
 {
 #region Public
 
-    /// <summary>Marks a stop-requesting update as pending and asynchronously acquires the update lock.</summary>
+    /// <summary>Marks a stop requesting update as pending and asynchronously acquires the update lock.</summary>
+    /// <returns>A task that completes when the update lock has been acquired.</returns>
     Task BeginUpdateAsync();
 
     /// <summary>Marks an ordinary update as pending and asynchronously acquires the update lock.</summary>
+    /// <returns>A task that completes when the update lock has been acquired.</returns>
     Task WaitAsync();
 
     /// <summary>Releases the update lock.</summary>
     void EndUpdate();
 
-    /// <summary>Gets whether a stop-requesting update is waiting to acquire the lock.</summary>
+    /// <summary>Gets whether a stop requesting update is waiting to acquire the lock.</summary>
     bool ShouldStop { get; }
 
     /// <summary>Gets whether any update is waiting to acquire the lock.</summary>
