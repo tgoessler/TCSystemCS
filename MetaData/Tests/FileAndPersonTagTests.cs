@@ -46,12 +46,12 @@ public class FileAndPersonTagTests
     public void FileAndPersonTagTest()
     {
         FileAndPersonTag fpt = TestData.FileAndPersonTag1;
-        Assert.That(fpt.FileName, Is.EqualTo("file1"));
+        Assert.That(fpt.FileData, Is.EqualTo(TestData.FileData1));
         Assert.That(fpt.PersonTag, Is.EqualTo(TestData.PersonTag1));
 
-        // null filename defaults to empty string
+        // default file data has empty file name and invalid date taken
         FileAndPersonTag zero = TestData.FileAndPersonTagZero;
-        Assert.That(zero.FileName, Is.EqualTo(string.Empty));
+        Assert.That(zero.FileData, Is.EqualTo(TestData.FileDataZero));
     }
 
     [Test]
@@ -88,7 +88,7 @@ public class FileAndPersonTagTests
     public void GetHashCodeTest()
     {
         FileAndPersonTag data1 = TestData.FileAndPersonTag1;
-        var copyOfData1 = new FileAndPersonTag(data1.FileName, data1.PersonTag);
+        var copyOfData1 = new FileAndPersonTag(data1.FileData, data1.PersonTag);
 
         TestUtil.GetHashCodeTest(TestData.FileAndPersonTagZero, TestData.FileAndPersonTag1,
             TestData.FileAndPersonTag2, copyOfData1);

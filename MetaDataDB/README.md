@@ -40,6 +40,11 @@ finally
 `CreateReadWrite` creates a database when the path does not exist. `CreateRead` opens an existing database in read-only
 mode.
 
+## Database Model
+
+See [DatabaseModel.md](DatabaseModel.md) for the full SQLite entity relationship diagram, table definitions, indexes,
+sentinel rows, schema migration history, and connection pragmas.
+
 ## Repository Development
 
 Repository-wide prerequisites, target frameworks, dependencies, build, test, coverage, fixture, and API-documentation

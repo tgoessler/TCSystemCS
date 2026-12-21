@@ -180,12 +180,12 @@ public class PersonTagTests : DBSetup
     {
         Image data = DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[0].Face.Id, false).PersonTag, Is.EqualTo(data.PersonTags[0]));
-        Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[0].Face.Id, false).FileName, Is.EqualTo(data.FileName));
+        Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[0].Face.Id, false).FileData, Is.EqualTo(TestData.FileData2));
         Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[1].Face.Id, false).PersonTag, Is.EqualTo(data.PersonTags[1]));
-        Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[1].Face.Id, false).FileName, Is.EqualTo(data.FileName));
+        Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[1].Face.Id, false).FileData, Is.EqualTo(TestData.FileData2));
 
         Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[0].Face.Id, true).PersonTag, Is.EqualTo(data.PersonTags[0]));
-        Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[0].Face.Id, true).FileName, Is.EqualTo(data.FileName));
+        Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[0].Face.Id, true).FileData, Is.EqualTo(TestData.FileData2));
         Assert.That(DBReadOnly.GetFileAndPersonTagFromFaceId(data.PersonTags[1].Face.Id, true), Is.Null);
     }
 
@@ -201,7 +201,9 @@ public class PersonTagTests : DBSetup
 
         DB.AddMetaData(TestData.Image1, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person1.Name, true).Count, Is.EqualTo(1));
+        Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person1.Name, true)[0].FileData, Is.EqualTo(TestData.FileData1));
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person1.Name, false).Count, Is.EqualTo(1));
+        Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person1.Name, false)[0].FileData, Is.EqualTo(TestData.FileData1));
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person2.Name, true).Count, Is.EqualTo(0));
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person2.Name, false).Count, Is.EqualTo(0));
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person3.Name, true).Count, Is.EqualTo(0));
@@ -209,9 +211,12 @@ public class PersonTagTests : DBSetup
 
         Image data = DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person1.Name, true).Count, Is.EqualTo(2));
+        Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person1.Name, true).Select(f => f.FileData),
+            Is.EqualTo(new[] { TestData.FileData2, TestData.FileData1 }));
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person1.Name, false).Count, Is.EqualTo(2));
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person2.Name, true).Count, Is.EqualTo(0));
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person2.Name, false).Count, Is.EqualTo(1));
+        Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person2.Name, false)[0].FileData, Is.EqualTo(TestData.FileData2));
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person3.Name, true).Count, Is.EqualTo(0));
         Assert.That(DBReadOnly.GetFileAndPersonTagsOfPerson(TestData.Person3.Name, false).Count, Is.EqualTo(0));
 
@@ -249,31 +254,29 @@ public class PersonTagTests : DBSetup
 
         DB.AddMetaData(TestData.Image1, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileData1), Is.True);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person2.Name).Count, Is.EqualTo(0));
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person3.Name).Count, Is.EqualTo(0));
 
         Image data = DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Count, Is.EqualTo(2));
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName1), Is.True);
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileData1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileData2), Is.True);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person2.Name).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person2.Name).Contains(TestData.FileData2), Is.True);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person3.Name).Count, Is.EqualTo(0));
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName2), Is.True);
 
         data = DB.AddMetaData(data, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Count, Is.EqualTo(2));
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName1), Is.True);
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileData1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileData2), Is.True);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person2.Name).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person2.Name).Contains(TestData.FileData2), Is.True);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person3.Name).Count, Is.EqualTo(0));
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName2), Is.True);
 
         DB.RemoveMetaData(data.FileName);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person1.Name).Contains(TestData.FileData1), Is.True);
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person2.Name).Count, Is.EqualTo(0));
         Assert.That(DBReadOnly.GetFilesOfPerson(TestData.Person3.Name).Count, Is.EqualTo(0));
 

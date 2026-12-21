@@ -62,6 +62,33 @@ public class DataTests : DBSetup
     }
 
     [Test]
+    public void GetFileData()
+    {
+        Assert.That(DBReadOnly.GetFileData("XXX"), Is.Null);
+
+        DB.AddMetaData(TestData.ImageZero, DateTimeOffset.Now);
+        Assert.That(DBReadOnly.GetFileData(TestData.ImageZero.FileName), Is.EqualTo(TestData.FileDataZero));
+        Assert.That(DBReadOnly.GetFileData("XXX"), Is.Null);
+
+        DB.AddMetaData(TestData.Image1, DateTimeOffset.Now);
+        Assert.That(DBReadOnly.GetFileData(TestData.ImageZero.FileName), Is.EqualTo(TestData.FileDataZero));
+        Assert.That(DBReadOnly.GetFileData(TestData.Image1.FileName), Is.EqualTo(TestData.FileData1));
+        Assert.That(DBReadOnly.GetFileData("XXX"), Is.Null);
+
+        DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
+        Assert.That(DBReadOnly.GetFileData(TestData.ImageZero.FileName), Is.EqualTo(TestData.FileDataZero));
+        Assert.That(DBReadOnly.GetFileData(TestData.Image1.FileName), Is.EqualTo(TestData.FileData1));
+        Assert.That(DBReadOnly.GetFileData(TestData.Image2.FileName), Is.EqualTo(TestData.FileData2));
+        Assert.That(DBReadOnly.GetFileData("XXX"), Is.Null);
+
+        DB.AddMetaData(TestData.ImageInvalidDate, DateTimeOffset.Now);
+        Assert.That(DBReadOnly.GetFileData(TestData.ImageInvalidDate.FileName), Is.EqualTo(TestData.FileDataInvalidDate));
+
+        DB.RemoveMetaData(TestData.Image1.FileName);
+        Assert.That(DBReadOnly.GetFileData(TestData.Image1.FileName), Is.Null);
+    }
+
+    [Test]
     public void GetFilesOfYearYears()
     {
         Assert.That(DBReadOnly.GetFilesOfYear(Image.InvalidDateTaken).Count, Is.EqualTo(0));
@@ -71,30 +98,32 @@ public class DataTests : DBSetup
 
         DB.AddMetaData(TestData.ImageZero, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfYear(Image.InvalidDateTaken).Count, Is.EqualTo(0));
-        Assert.That(DBReadOnly.GetFilesOfYear(TestData.DateZero).Count, Is.EqualTo(1));
+        Assert.That(DBReadOnly.GetFilesOfYear(TestData.DateZero), Is.EqualTo(new[] { TestData.FileDataZero }));
         Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date1).Count, Is.EqualTo(0));
         Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date2).Count, Is.EqualTo(0));
 
         DB.AddMetaData(TestData.Image1, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfYear(Image.InvalidDateTaken).Count, Is.EqualTo(0));
-        Assert.That(DBReadOnly.GetFilesOfYear(TestData.DateZero).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date1).Count, Is.EqualTo(1));
+        Assert.That(DBReadOnly.GetFilesOfYear(TestData.DateZero), Is.EqualTo(new[] { TestData.FileDataZero }));
+        Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date1), Is.EqualTo(new[] { TestData.FileData1 }));
         Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date2).Count, Is.EqualTo(0));
 
         DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfYear(Image.InvalidDateTaken).Count, Is.EqualTo(0));
-        Assert.That(DBReadOnly.GetFilesOfYear(TestData.DateZero).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date1).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date2).Count, Is.EqualTo(1));
+        Assert.That(DBReadOnly.GetFilesOfYear(TestData.DateZero), Is.EqualTo(new[] { TestData.FileDataZero }));
+        Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date1), Is.EqualTo(new[] { TestData.FileData1 }));
+        Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date2), Is.EqualTo(new[] { TestData.FileData2 }));
 
         DB.AddMetaData(TestData.Image11, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfYear(Image.InvalidDateTaken).Count, Is.EqualTo(0));
         Assert.That(DBReadOnly.GetFilesOfYear(TestData.DateZero).Count, Is.EqualTo(1));
         Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date1).Count, Is.EqualTo(2));
+        Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date1), Does.Contain(TestData.FileData1));
+        Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date1), Does.Contain(TestData.FileData11));
         Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date2).Count, Is.EqualTo(1));
 
         DB.AddMetaData(TestData.ImageInvalidDate, DateTimeOffset.Now);
-        Assert.That(DBReadOnly.GetFilesOfYear(Image.InvalidDateTaken).Count, Is.EqualTo(1));
+        Assert.That(DBReadOnly.GetFilesOfYear(Image.InvalidDateTaken), Is.EqualTo(new[] { TestData.FileDataInvalidDate }));
         Assert.That(DBReadOnly.GetFilesOfYear(TestData.DateZero).Count, Is.EqualTo(1));
         Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date1).Count, Is.EqualTo(2));
         Assert.That(DBReadOnly.GetFilesOfYear(TestData.Date2).Count, Is.EqualTo(1));

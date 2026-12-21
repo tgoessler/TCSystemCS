@@ -82,5 +82,11 @@ public static class TestData
         OrientationMode.MirrorHorizontal,
         Date2, "", Location2, new[] { PersonTag1, PersonTag2 }, new[] { Tag1, Tag2, Tag3 });
 
+    public static readonly FileData FileDataInvalidDate = new(ImageInvalidDate.FileName, ImageInvalidDate.Width, ImageInvalidDate.Height, ImageInvalidDate.Orientation, ImageInvalidDate.DateTaken);
+    public static readonly FileData FileDataZero = new(ImageZero.FileName, ImageZero.Width, ImageZero.Height, ImageZero.Orientation, ImageZero.DateTaken);
+    public static readonly FileData FileData1 = new(Image1.FileName, Image1.Width, Image1.Height, Image1.Orientation, Image1.DateTaken);
+    public static readonly FileData FileData11 = new(Image11.FileName, Image11.Width, Image11.Height, Image11.Orientation, Image11.DateTaken);
+    public static readonly FileData FileData2 = new(Image2.FileName, Image2.Width, Image2.Height, Image2.Orientation, Image2.DateTaken);
+
 #endregion
 }

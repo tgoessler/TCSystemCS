@@ -52,14 +52,14 @@ public static class Reader
             TimeZoneInfo localTimeZone = TimeZoneInfo.Local;
             var numLocationsFound = 0;
             IDB2Read db = MetaDataDB.Factory.CreateRead(args[1]);
-            IList<string> files = db.GetAllFilesLike();
-            foreach (string file in files)
+            IList<FileData> files = db.GetAllFilesLike();
+            foreach (FileData file in files)
             {
-                Image metaData = db.GetMetaData(file);
+                Image metaData = db.GetMetaData(file.FileName);
                 if (metaData.Location is not { IsSet: true })
                 {
                     DateTime dateTime = metaData.DateTaken.ToUniversalTime().UtcDateTime;
-                    if (Path.GetFileName(file).StartsWith("SON", StringComparison.Ordinal) &&
+                    if (Path.GetFileName(file.FileName)!.StartsWith("SON", StringComparison.Ordinal) &&
                         localTimeZone.IsDaylightSavingTime(metaData.DateTaken))
                     {
                         dateTime = dateTime.AddHours(1);
@@ -71,7 +71,7 @@ public static class Reader
                     double diff = Math.Abs((dateTime - takeoutLocation.Timestamp).TotalHours);
                     if (diff < 1)
                     {
-                        Log.Instance.Info($"file = {file}");
+                        Log.Instance.Info($"file = {file.FileName}");
                         Log.Instance.Info($"DateTaken = {dateTime}");
                         Log.Instance.Info($"TakeoutTimestamp = {takeoutLocation.Timestamp}");
                         Log.Instance.Info($"difference = {(int)(diff * 60.0)} min");

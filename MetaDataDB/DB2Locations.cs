@@ -33,7 +33,7 @@ internal sealed class DB2Locations(DB2Instance _instance) : DB2Constants
 {
 #region Public
 
-    public IList<string> GetFilesOfAddress(Address address, bool useProvinceAlsoIfEmpty)
+    public IList<FileData> GetFilesOfAddress(Address address, bool useProvinceAlsoIfEmpty)
     {
         using (var command = new SqliteCommand())
         {
@@ -41,10 +41,10 @@ internal sealed class DB2Locations(DB2Instance _instance) : DB2Constants
             SetupGetFilesOfAddressCommand(command, address, useProvinceAlsoIfEmpty, false);
             using (SqliteDataReader reader = command.ExecuteReader())
             {
-                var files = new List<string>();
+                var files = new List<FileData>();
                 while (reader.Read())
                 {
-                    files.Add(reader.GetString(0));
+                    files.Add(DB2QueryHelper.ReadFileData(reader));
                 }
 
                 return files;
@@ -282,7 +282,7 @@ internal sealed class DB2Locations(DB2Instance _instance) : DB2Constants
         command.CommandText =
             (countOnly ?
                 $"SELECT DISTINCT COUNT({TableFiles}.{IdFileName}) FROM {TableFileLocations} " :
-                $"SELECT DISTINCT {TableFiles}.{IdFileName} FROM {TableFileLocations} ") +
+                $"SELECT DISTINCT {DB2QueryHelper.SelectFileDataColumns} FROM {TableFileLocations} ") +
             $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileLocations}.{IdFileId} " +
             $"    INNER JOIN {TableLocations} ON {TableLocations}.{IdLocationId}={TableFileLocations}.{IdLocationId} " +
             $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFileLocations}.{IdFileId} " +

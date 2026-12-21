@@ -115,37 +115,37 @@ public sealed class LocationTests : DBSetup
 
         DB.AddMetaData(TestData.Image1, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileData1), Is.True);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Count, Is.EqualTo(0));
 
         Image data = DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileData1), Is.True);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Contains(TestData.FileData2), Is.True);
 
         DB.AddMetaData(data, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileData1), Is.True);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Contains(TestData.FileData2), Is.True);
 
         DB.AddMetaData(TestData.Image11, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Count, Is.EqualTo(2));
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileName1), Is.True);
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.Image11.FileName), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileData1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileData11), Is.True);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Contains(TestData.FileData2), Is.True);
 
         DB.RemoveMetaData(TestData.Image2.FileName);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Count, Is.EqualTo(2));
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileName1), Is.True);
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.Image11.FileName), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileData1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileData11), Is.True);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Count, Is.EqualTo(0));
 
         DB.RemoveMetaData(TestData.Image1.FileName);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.Image11.FileName), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfAddress(Address1, true).Contains(TestData.FileData11), Is.True);
         Assert.That(DBReadOnly.GetFilesOfAddress(Address2, true).Count, Is.EqualTo(0));
 
         DB.RemoveMetaData(TestData.Image11.FileName);

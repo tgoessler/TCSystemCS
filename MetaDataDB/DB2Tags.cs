@@ -143,12 +143,12 @@ internal sealed class DB2Tags(DB2Instance _instance) : DB2Constants
         }
     }
 
-    public IList<string> GetFilesOfTag(string tag)
+    public IList<FileData> GetFilesOfTag(string tag)
     {
         using (var command = new SqliteCommand())
         {
             command.Connection = _instance.Connection;
-            command.CommandText = $"SELECT DISTINCT {TableFiles}.{IdFileName} " +
+            command.CommandText = $"SELECT DISTINCT {DB2QueryHelper.SelectFileDataColumns} " +
                                   $"FROM {TableFileTags} " +
                                   $"    INNER JOIN {TableTags} ON {TableTags}.{IdTagId}={TableFileTags}.{IdTagId} " +
                                   $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileTags}.{IdFileId} " +
@@ -158,13 +158,13 @@ internal sealed class DB2Tags(DB2Instance _instance) : DB2Constants
             command.Parameters.AddWithValue($"@{IdTag}", tag + "%");
             using (SqliteDataReader reader = command.ExecuteReader())
             {
-                var fileNames = new List<string>();
+                var files = new List<FileData>();
                 while (reader.Read())
                 {
-                    fileNames.Add(reader.GetString(0));
+                    files.Add(DB2QueryHelper.ReadFileData(reader));
                 }
 
-                return fileNames;
+                return files;
             }
         }
     }

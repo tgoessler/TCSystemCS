@@ -21,6 +21,7 @@
 #region Usings
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -73,6 +74,7 @@ public class TakeoutRecordReaderTests
         return await TakeoutRecordReader.ReadAsync(stream);
     }
 
+    [SuppressMessage("ReSharper", "PossibleInvalidOperationException")]
     private static void AssertGpsPoint(GpsPoint gpsPoint, double latitude, double longitude, int altitude)
     {
         Assert.That(gpsPoint.IsSet, Is.True);

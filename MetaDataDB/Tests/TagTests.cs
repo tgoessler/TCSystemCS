@@ -59,36 +59,36 @@ public class TagTests : DBSetup
 
         DB.AddMetaData(TestData.Image1, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileData1), Is.True);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Contains(TestData.FileData1), Is.True);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag3).Count, Is.EqualTo(0));
 
         Image data = DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Count, Is.EqualTo(2));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName1), Is.True);
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileData1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileData2), Is.True);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Count, Is.EqualTo(2));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName1), Is.True);
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Contains(TestData.FileData1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Contains(TestData.FileData2), Is.True);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag3).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag3).Contains(TestData.FileData2), Is.True);
 
         data = DB.AddMetaData(data, DateTimeOffset.Now);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Count, Is.EqualTo(2));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName1), Is.True);
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileData1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileData2), Is.True);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Count, Is.EqualTo(2));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName1), Is.True);
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Contains(TestData.FileData1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Contains(TestData.FileData2), Is.True);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag3).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName2), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag3).Contains(TestData.FileData2), Is.True);
 
         DB.RemoveMetaData(data.FileName);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag1).Contains(TestData.FileData1), Is.True);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Count, Is.EqualTo(1));
-        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Contains(TestData.FileName1), Is.True);
+        Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag2).Contains(TestData.FileData1), Is.True);
         Assert.That(DBReadOnly.GetFilesOfTag(TestData.Tag3).Count, Is.EqualTo(0));
 
         DB.RemoveMetaData(TestData.Image1.FileName);

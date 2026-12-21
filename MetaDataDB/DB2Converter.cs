@@ -56,12 +56,12 @@ internal sealed class DB2Converter : IDB2Converter
         {
             Log.Instance.Info("Converting database ...");
 
-            IList<string> files = _fromDB.GetAllFilesLike();
+            IList<FileData> files = _fromDB.GetAllFilesLike();
             Log.Instance.Debug($"Converting old database format to new format: {files.Count} Entries");
 
-            foreach (string fileName in files)
+            foreach (FileData file in files)
             {
-                ConvertFile(fileName);
+                ConvertFile(file.FileName);
             }
 
             Log.Instance.Info("Converting database done.");

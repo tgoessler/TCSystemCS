@@ -45,7 +45,7 @@ internal sealed class DB2Files(DB2Instance _instance) : DB2Constants
         }
     }
 
-    public IList<string> GetAllFilesLike(string filter)
+    public IList<FileData> GetAllFilesLike(string filter)
     {
         var filterFilesCommand = $"WHERE {IdFileName} LIKE @Filter {LikeEscape} ";
 
@@ -59,7 +59,7 @@ internal sealed class DB2Files(DB2Instance _instance) : DB2Constants
         using (var command = new SqliteCommand())
         {
             command.Connection = _instance.Connection;
-            command.CommandText = $"SELECT {IdFileName} FROM {TableFiles}" +
+            command.CommandText = $"SELECT {DB2QueryHelper.SelectFileDataColumns} FROM {TableFiles}" +
                                   $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFiles}.{IdFileId} " +
                                   filterCommand +
                                   $"ORDER by {TableFileData}.{IdDateTaken} DESC;";
@@ -67,10 +67,10 @@ internal sealed class DB2Files(DB2Instance _instance) : DB2Constants
 
             using (SqliteDataReader reader = command.ExecuteReader())
             {
-                var files = new List<string>();
+                var files = new List<FileData>();
                 while (reader.Read())
                 {
-                    files.Add(reader.GetString(0));
+                    files.Add(DB2QueryHelper.ReadFileData(reader));
                 }
 
                 return files;
@@ -193,7 +193,7 @@ internal sealed class DB2Files(DB2Instance _instance) : DB2Constants
         }
     }
 
-    public IList<string> SearchForFiles(string searchFilterString)
+    public IList<FileData> SearchForFiles(string searchFilterString)
     {
         IReadOnlyList<(string Key, string Value, bool IsAdd)> searchFilters = PrepareFilters(searchFilterString);
         if (searchFilters.Count == 0)
@@ -206,15 +206,15 @@ internal sealed class DB2Files(DB2Instance _instance) : DB2Constants
         {
             string nextCommand = key switch
             {
-                FilterFile => $"SELECT {IdFileName}, {TableFileData}.{IdDateTaken} FROM {TableFiles}\n " +
+                FilterFile => $"SELECT {DB2QueryHelper.SelectFileDataColumns} FROM {TableFiles}\n " +
                               $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFiles}.{IdFileId}\n " +
                               $"WHERE {IdFileName} LIKE '%{value}%' {LikeEscape}\n ",
 
-                FilterDate => $"SELECT {IdFileName}, {TableFileData}.{IdDateTaken} FROM {TableFileData}\n " +
+                FilterDate => $"SELECT {DB2QueryHelper.SelectFileDataColumns} FROM {TableFileData}\n " +
                               $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileData}.{IdFileId}\n " +
                               $"WHERE {IdDateTaken} LIKE '%{value}%' {LikeEscape}\n ",
 
-                FilterLocation => $"SELECT {IdFileName}, {TableFileData}.{IdDateTaken} FROM {TableFileLocations}\n " +
+                FilterLocation => $"SELECT {DB2QueryHelper.SelectFileDataColumns} FROM {TableFileLocations}\n " +
                                   $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFileLocations}.{IdFileId}\n " +
                                   $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileLocations}.{IdFileId}\n " +
                                   $"    INNER JOIN {TableLocations} ON {TableLocations}.{IdLocationId}={TableFileLocations}.{IdLocationId}\n " +
@@ -223,29 +223,29 @@ internal sealed class DB2Files(DB2Instance _instance) : DB2Constants
                                   $"      {TableLocations}.{IdCity} LIKE '%{value}%' {LikeEscape} OR\n " +
                                   $"      {TableLocations}.{IdStreet} LIKE '%{value}%' {LikeEscape}\n ",
 
-                FilterName => $"SELECT DISTINCT {IdFileName}, {TableFileData}.{IdDateTaken} FROM {TableFileFaces}\n " +
+                FilterName => $"SELECT DISTINCT {DB2QueryHelper.SelectFileDataColumns} FROM {TableFileFaces}\n " +
                               $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFileFaces}.{IdFileId}\n " +
                               $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileFaces}.{IdFileId}\n " +
                               $"    INNER JOIN {TablePersons} ON {TablePersons}.{IdPersonId}={TableFileFaces}.{IdPersonId}\n " +
                               $"WHERE {IdName} LIKE '%{value}%' {LikeEscape}\n ",
 
-                FilterTag => $"SELECT DISTINCT {IdFileName}, {TableFileData}.{IdDateTaken} FROM {TableFileTags}\n " +
+                FilterTag => $"SELECT DISTINCT {DB2QueryHelper.SelectFileDataColumns} FROM {TableFileTags}\n " +
                              $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFileTags}.{IdFileId}\n " +
                              $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileTags}.{IdFileId}\n " +
                              $"    INNER JOIN {TableTags} ON {TableTags}.{IdTagId}={TableFileTags}.{IdTagId}\n " +
                              $"WHERE {IdTag} LIKE '%{value}%' {LikeEscape}\n ",
 
-                FilterFaceId => $"SELECT DISTINCT {IdFileName}, {TableFileData}.{IdDateTaken} FROM {TableFileFaces}\n " +
+                FilterFaceId => $"SELECT DISTINCT {DB2QueryHelper.SelectFileDataColumns} FROM {TableFileFaces}\n " +
                                 $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFileFaces}.{IdFileId}\n " +
                                 $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileFaces}.{IdFileId}\n " +
                                 $"    INNER JOIN {TablePersons} ON {TablePersons}.{IdPersonId}={TableFileFaces}.{IdPersonId}\n " +
                                 $"WHERE {IdFaceId}='{value}'\n ",
 
                 FilterNumPersons when int.TryParse(value, out int _) =>
-                    $"SELECT DISTINCT {IdFileName}, {TableFileData}.{IdDateTaken} FROM {TableFileFaces}\n " +
+                    $"SELECT DISTINCT {DB2QueryHelper.SelectFileDataColumns} FROM {TableFileFaces}\n " +
                     $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFileFaces}.{IdFileId}\n " +
                     $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileFaces}.{IdFileId}\n " +
-                    $"GROUP BY {IdFileName}\n " +
+                    $"GROUP BY {TableFiles}.{IdFileName}\n " +
                     $"HAVING COUNT(*) == {value}\n ",
 
                 _ => null
@@ -263,7 +263,7 @@ internal sealed class DB2Files(DB2Instance _instance) : DB2Constants
         }
 
 
-        var files = new List<string>();
+        var files = new List<FileData>();
         if (!string.IsNullOrEmpty(commandText))
         {
             commandText += $"ORDER by {TableFileData}.{IdDateTaken} DESC;";
@@ -273,7 +273,7 @@ internal sealed class DB2Files(DB2Instance _instance) : DB2Constants
             using SqliteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
-                files.Add(reader.GetString(0));
+                files.Add(DB2QueryHelper.ReadFileData(reader));
             }
         }
 

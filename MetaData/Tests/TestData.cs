@@ -86,9 +86,13 @@ public static class TestData
     public static readonly PersonTag PersonTag1 = new(Person1, Face1);
     public static readonly PersonTag PersonTag2 = new(Person2, Face2);
 
-    public static readonly FileAndPersonTag FileAndPersonTagZero = new(null, PersonTagZero);
-    public static readonly FileAndPersonTag FileAndPersonTag1 = new("file1", PersonTag1);
-    public static readonly FileAndPersonTag FileAndPersonTag2 = new("file2", PersonTag2);
+    public static readonly FileData FileDataZero = new(null, 0, 0, OrientationMode.Undefined, Image.InvalidDateTaken);
+    public static readonly FileData FileData1 = new("file1", 100, 200, OrientationMode.Normal, new DateTime(1972, 11, 23, 8, 10, 1, DateTimeKind.Local));
+    public static readonly FileData FileData2 = new("file2", 300, 400, OrientationMode.RotateCw90, new DateTime(1975, 5, 12, 16, 50, 27, DateTimeKind.Local));
+
+    public static readonly FileAndPersonTag FileAndPersonTagZero = new(default, PersonTagZero);
+    public static readonly FileAndPersonTag FileAndPersonTag1 = new(FileData1, PersonTag1);
+    public static readonly FileAndPersonTag FileAndPersonTag2 = new(FileData2, PersonTag2);
 
 #endregion
 }

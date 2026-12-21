@@ -51,8 +51,8 @@ public interface IDB2Read
     /// <summary>Gets the number of automatically detected faces.</summary>
     long GetNumAutoDetectedFaces();
 
-    /// <summary>Gets file names matching an optional SQL-like filter.</summary>
-    IList<string> GetAllFilesLike(string filter = null);
+    /// <summary>Gets file data matching an optional SQL like filter.</summary>
+    IList<FileData> GetAllFilesLike(string filter = null);
 
     /// <summary>Gets tags matching an optional SQL-like filter.</summary>
     IList<string> GetAllTagsLike(string filter = null);
@@ -83,6 +83,9 @@ public interface IDB2Read
 
     /// <summary>Gets the metadata for a file, or <see langword="null" /> when it is absent.</summary>
     Image GetMetaData(string fileName);
+
+    /// <summary>Gets the core file data for a file, or <see langword="null" /> when it is absent.</summary>
+    FileData? GetFileData(string fileName);
 
     /// <summary>Gets the location associated with a file.</summary>
     Location GetLocation(string fileName);
@@ -120,23 +123,23 @@ public interface IDB2Read
     /// <summary>Gets the number of files directly contained in a folder.</summary>
     long GetNumFilesOfFolder(string folder);
 
-    /// <summary>Gets files associated with a tag.</summary>
-    IList<string> GetFilesOfTag(string tag);
+    /// <summary>Gets file data associated with a tag.</summary>
+    IList<FileData> GetFilesOfTag(string tag);
 
-    /// <summary>Gets files taken in a year.</summary>
-    IList<string> GetFilesOfYear(DateTimeOffset year);
+    /// <summary>Gets file data for images taken in a year.</summary>
+    IList<FileData> GetFilesOfYear(DateTimeOffset year);
 
-    /// <summary>Gets files associated with a person.</summary>
-    IList<string> GetFilesOfPerson(string person);
+    /// <summary>Gets file data associated with a person.</summary>
+    IList<FileData> GetFilesOfPerson(string person);
 
-    /// <summary>Gets files matching an address.</summary>
-    IList<string> GetFilesOfAddress(Address address, bool useProvinceAlsoIfEmpty);
+    /// <summary>Gets file data matching an address.</summary>
+    IList<FileData> GetFilesOfAddress(Address address, bool useProvinceAlsoIfEmpty);
 
-    /// <summary>Gets files directly contained in a folder.</summary>
-    IList<string> GetFilesOfFolder(string folder);
+    /// <summary>Gets file data directly contained in a folder.</summary>
+    IList<FileData> GetFilesOfFolder(string folder);
 
     /// <summary>Searches file metadata using the supplied filter text.</summary>
-    IList<string> SearchForFiles(string searchFilter);
+    IList<FileData> SearchForFiles(string searchFilter);
 
     /// <summary>Gets file and person-tag associations for a person.</summary>
     IList<FileAndPersonTag> GetFileAndPersonTagsOfPerson(string name, bool visibleOnly);

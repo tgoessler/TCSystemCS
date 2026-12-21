@@ -67,9 +67,9 @@ public class ConverterTests
                 long num2 = _db2.GetNumFilesOfAddress(address, true);
                 Assert.That(num1, Is.EqualTo(num2));
 
-                IList<string> files1 = _db1.GetFilesOfAddress(address, true);
-                IList<string> files2 = _db2.GetFilesOfAddress(address, true);
-                string[] files3 = files1.Except(files2).ToArray();
+                IList<FileData> files1 = _db1.GetFilesOfAddress(address, true);
+                IList<FileData> files2 = _db2.GetFilesOfAddress(address, true);
+                FileData[] files3 = files1.Except(files2).ToArray();
                 Assert.That(files3.Length, Is.EqualTo(0));
             }
         }
@@ -90,9 +90,9 @@ public class ConverterTests
     {
         ConvertDB(dbFileName);
 
-        IList<string> files1 = _db1.GetAllFilesLike();
-        IList<string> files2 = _db2.GetAllFilesLike();
-        string[] files3 = files1.Except(files2).ToArray();
+        IList<FileData> files1 = _db1.GetAllFilesLike();
+        IList<FileData> files2 = _db2.GetAllFilesLike();
+        FileData[] files3 = files1.Except(files2).ToArray();
         Assert.That(files3.Count, Is.EqualTo(0));
 
         IList<(string FileName, ProcessingInfos ProcessingInfo)> proc1 = _db1.GetAllProcessingInformation();
@@ -107,8 +107,9 @@ public class ConverterTests
         KeyValuePair<string, DateTimeOffset>[] fmd3 = fmd1.Except(fmd2).ToArray();
         Assert.That(fmd3.Count, Is.EqualTo(0));
 
-        foreach (string fileName in files1)
+        foreach (FileData file in files1)
         {
+            string fileName = file.FileName;
             DateTimeOffset date1 = _db1.GetDateModified(fileName);
             DateTimeOffset date2 = _db2.GetDateModified(fileName);
             Assert.That(date1, Is.EqualTo(date2));
@@ -124,7 +125,7 @@ public class ConverterTests
             CheckConvertedData(fileName);
         }
 
-        foreach (string folder in files1.Select(Path.GetDirectoryName).Distinct())
+        foreach (string folder in files1.Select(f => Path.GetDirectoryName(f.FileName)).Distinct())
         {
             CheckFolder(folder);
         }
@@ -166,9 +167,9 @@ public class ConverterTests
             Assert.That(p1, Is.EqualTo(p2));
 
 
-            IList<string> files1 = _db1.GetFilesOfPerson(personName);
-            IList<string> files2 = _db2.GetFilesOfPerson(personName);
-            string[] files3 = files1.Except(files2).ToArray();
+            IList<FileData> files1 = _db1.GetFilesOfPerson(personName);
+            IList<FileData> files2 = _db2.GetFilesOfPerson(personName);
+            FileData[] files3 = files1.Except(files2).ToArray();
             Assert.That(files3.Length, Is.EqualTo(0));
         }
     }
@@ -182,9 +183,9 @@ public class ConverterTests
         foreach (string name in personNames1)
         {
             IEnumerable<FileAndPersonTag> personTags1 = _db1.GetFileAndPersonTagsOfPerson(name, visibleOnly)
-                .Select(f => new FileAndPersonTag(f.FileName, f.PersonTag.InvalidateId()));
+                .Select(f => new FileAndPersonTag(f.FileData, f.PersonTag.InvalidateId()));
             IEnumerable<FileAndPersonTag> personTags2 = _db2.GetFileAndPersonTagsOfPerson(name, visibleOnly)
-                .Select(f => new FileAndPersonTag(f.FileName, f.PersonTag.InvalidateId()));
+                .Select(f => new FileAndPersonTag(f.FileData, f.PersonTag.InvalidateId()));
             FileAndPersonTag[] personTags3 = personTags1.Except(personTags2).ToArray();
             if (personTags3.Length > 0)
             {
@@ -210,9 +211,9 @@ public class ConverterTests
             long num2 = _db2.GetNumFilesOfTag(tag);
             Assert.That(num1, Is.EqualTo(num2));
 
-            IList<string> files1 = _db1.GetFilesOfTag(tag);
-            IList<string> files2 = _db2.GetFilesOfTag(tag);
-            string[] files3 = files1.Except(files2).ToArray();
+            IList<FileData> files1 = _db1.GetFilesOfTag(tag);
+            IList<FileData> files2 = _db2.GetFilesOfTag(tag);
+            FileData[] files3 = files1.Except(files2).ToArray();
             Assert.That(files3.Length, Is.EqualTo(0));
         }
     }
@@ -233,9 +234,9 @@ public class ConverterTests
             long num2 = _db2.GetNumFilesOfYear(year);
             Assert.That(num1, Is.EqualTo(num2));
 
-            IList<string> files1 = _db1.GetFilesOfYear(year);
-            IList<string> files2 = _db2.GetFilesOfYear(year);
-            string[] files3 = files1.Except(files2).ToArray();
+            IList<FileData> files1 = _db1.GetFilesOfYear(year);
+            IList<FileData> files2 = _db2.GetFilesOfYear(year);
+            FileData[] files3 = files1.Except(files2).ToArray();
             Assert.That(files3.Length, Is.EqualTo(0));
         }
     }
@@ -279,9 +280,9 @@ public class ConverterTests
         long num2 = _db2.GetNumFilesOfFolder(folder);
         Assert.That(num1, Is.EqualTo(num2));
 
-        IList<string> files1 = _db1.GetFilesOfFolder(folder);
-        IList<string> files2 = _db2.GetFilesOfFolder(folder);
-        string[] files3 = files1.Except(files2).ToArray();
+        IList<FileData> files1 = _db1.GetFilesOfFolder(folder);
+        IList<FileData> files2 = _db2.GetFilesOfFolder(folder);
+        FileData[] files3 = files1.Except(files2).ToArray();
         Assert.That(files3.Length, Is.EqualTo(0));
     }
 

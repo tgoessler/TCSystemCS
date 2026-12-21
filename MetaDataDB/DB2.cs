@@ -93,7 +93,7 @@ internal sealed class DB2 : IDB2
         }
     }
 
-    public IList<string> GetAllFilesLike(string filter = null)
+    public IList<FileData> GetAllFilesLike(string filter = null)
     {
         using (var acquiredInstance = new InstanceAcquire(this))
         {
@@ -185,6 +185,14 @@ internal sealed class DB2 : IDB2
             }
 
             return image;
+        }
+    }
+
+    public FileData? GetFileData(string fileName)
+    {
+        using (var acquiredInstance = new InstanceAcquire(this))
+        {
+            return acquiredInstance.Instance.Data.GetFileData(fileName);
         }
     }
 
@@ -423,7 +431,7 @@ internal sealed class DB2 : IDB2
         }
     }
 
-    public IList<string> GetFilesOfTag(string tag)
+    public IList<FileData> GetFilesOfTag(string tag)
     {
         using (var acquiredInstance = new InstanceAcquire(this))
         {
@@ -431,7 +439,7 @@ internal sealed class DB2 : IDB2
         }
     }
 
-    public IList<string> GetFilesOfYear(DateTimeOffset year)
+    public IList<FileData> GetFilesOfYear(DateTimeOffset year)
     {
         using (var acquiredInstance = new InstanceAcquire(this))
         {
@@ -439,7 +447,7 @@ internal sealed class DB2 : IDB2
         }
     }
 
-    public IList<string> GetFilesOfPerson(string person)
+    public IList<FileData> GetFilesOfPerson(string person)
     {
         using (var acquiredInstance = new InstanceAcquire(this))
         {
@@ -447,7 +455,7 @@ internal sealed class DB2 : IDB2
         }
     }
 
-    public IList<string> GetFilesOfAddress(Address address, bool useProvinceAlsoIfEmpty)
+    public IList<FileData> GetFilesOfAddress(Address address, bool useProvinceAlsoIfEmpty)
     {
         using (var acquiredInstance = new InstanceAcquire(this))
         {
@@ -455,7 +463,7 @@ internal sealed class DB2 : IDB2
         }
     }
 
-    public IList<string> GetFilesOfFolder(string folder)
+    public IList<FileData> GetFilesOfFolder(string folder)
     {
         using (var acquiredInstance = new InstanceAcquire(this))
         {
@@ -463,7 +471,7 @@ internal sealed class DB2 : IDB2
         }
     }
 
-    public IList<string> SearchForFiles(string searchFilter)
+    public IList<FileData> SearchForFiles(string searchFilter)
     {
         using (var acquiredInstance = new InstanceAcquire(this))
         {

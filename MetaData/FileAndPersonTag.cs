@@ -31,10 +31,10 @@ using TCSystem.Util;
 
 namespace TCSystem.MetaData;
 
-/// <summary>Associates an image file name with a person tag.</summary>
-/// <param name="_fileName">The image file name.</param>
+/// <summary>Associates image file data with a person tag.</summary>
+/// <param name="_fileData">The image file data.</param>
 /// <param name="_personTag">The associated person tag.</param>
-public sealed class FileAndPersonTag(string _fileName, PersonTag _personTag) : IEquatable<FileAndPersonTag>
+public sealed class FileAndPersonTag(FileData _fileData, PersonTag _personTag) : IEquatable<FileAndPersonTag>
 {
 #region Public
 
@@ -55,8 +55,8 @@ public sealed class FileAndPersonTag(string _fileName, PersonTag _personTag) : I
     {
         unchecked
         {
-            int hashCode = FileName.GetHashCode();
-            hashCode = (hashCode * 397) ^ PersonTag.GetHashCode();
+            int hashCode = FileData.GetHashCode();
+            hashCode = (hashCode * 397) ^ (PersonTag != null ? PersonTag.GetHashCode() : 0);
             return hashCode;
         }
     }
@@ -106,8 +106,8 @@ public sealed class FileAndPersonTag(string _fileName, PersonTag _personTag) : I
         return array.Select(v => FromJson((JObject)v));
     }
 
-    /// <summary>Gets the image file name, or an empty string when undefined.</summary>
-    public string FileName => _fileName ?? string.Empty;
+    /// <summary>Gets the image file data.</summary>
+    public FileData FileData => _fileData;
 
     /// <summary>Gets the associated person tag.</summary>
     public PersonTag PersonTag => _personTag;
@@ -119,7 +119,7 @@ public sealed class FileAndPersonTag(string _fileName, PersonTag _personTag) : I
     internal static FileAndPersonTag FromJson(JObject jsonObject)
     {
         return new(
-            (string)jsonObject["file_name"],
+            FileData.FromJson((JObject)jsonObject["file_data"]),
             PersonTag.FromJson((JObject)jsonObject["person_tag"])
         );
     }
@@ -128,7 +128,7 @@ public sealed class FileAndPersonTag(string _fileName, PersonTag _personTag) : I
     {
         var obj = new JObject
         {
-            ["file_name"] = FileName,
+            ["file_data"] = FileData.ToJson(),
             ["person_tag"] = PersonTag?.ToJson()
         };
 
@@ -141,7 +141,7 @@ public sealed class FileAndPersonTag(string _fileName, PersonTag _personTag) : I
 
     private bool EqualsImp(FileAndPersonTag other)
     {
-        return string.Equals(FileName, other.FileName, StringComparison.InvariantCulture) &&
+        return FileData.Equals(other.FileData) &&
                Equals(PersonTag, other.PersonTag);
     }
 

@@ -111,7 +111,7 @@ internal sealed class DB2Data(DB2Instance _instance) : DB2Constants
         }
     }
 
-    public IList<string> GetFilesOfYear(DateTimeOffset year)
+    public IList<FileData> GetFilesOfYear(DateTimeOffset year)
     {
         using (var command = new SqliteCommand())
         {
@@ -120,13 +120,35 @@ internal sealed class DB2Data(DB2Instance _instance) : DB2Constants
 
             using (SqliteDataReader reader = command.ExecuteReader())
             {
-                var fileNames = new List<string>();
+                var files = new List<FileData>();
                 while (reader.Read())
                 {
-                    fileNames.Add(reader.GetString(0));
+                    files.Add(DB2QueryHelper.ReadFileData(reader));
                 }
 
-                return fileNames;
+                return files;
+            }
+        }
+    }
+
+    public FileData? GetFileData(string fileName)
+    {
+        using (var command = new SqliteCommand())
+        {
+            command.Connection = _instance.Connection;
+            command.CommandText = $"SELECT {DB2QueryHelper.SelectFileDataColumns} " +
+                                  $"FROM {TableFileData} " +
+                                  $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileData}.{IdFileId} " +
+                                  $"WHERE {TableFiles}.{IdFileName}=@{IdFileName};";
+            command.Parameters.AddWithValue($"@{IdFileName}", fileName);
+            using (SqliteDataReader reader = command.ExecuteReader())
+            {
+                if (reader.HasRows && reader.Read())
+                {
+                    return DB2QueryHelper.ReadFileData(reader);
+                }
+
+                return null;
             }
         }
     }
@@ -219,7 +241,9 @@ internal sealed class DB2Data(DB2Instance _instance) : DB2Constants
             $"WHERE {TableFileData}.{IdDateTaken}=@Date " :
             $"WHERE {TableFileData}.{IdDateTaken} BETWEEN @StartDate AND @EndDate ";
 
-        command.CommandText = countOnly ? $"SELECT DISTINCT COUNT({IdFileName}) " : $"SELECT DISTINCT {IdFileName} ";
+        command.CommandText = countOnly ?
+            $"SELECT DISTINCT COUNT({IdFileName}) " :
+            $"SELECT DISTINCT {DB2QueryHelper.SelectFileDataColumns} ";
         command.CommandText += $"FROM {TableFiles} " +
                                $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFiles}.{IdFileId} " +
                                filter;

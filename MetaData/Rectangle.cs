@@ -175,7 +175,7 @@ public readonly struct Rectangle(FixedPoint32 _x, FixedPoint32 _y, FixedPoint32 
     public FixedPoint32 Bottom => new(Y.RawValue + H.RawValue);
 
     /// <summary>Gets the diagonal length of the rectangle.</summary>
-    public FixedPoint32 Diameter => new((int)Math.Sqrt((long)W.RawValue * (long)W.RawValue + (long)H.RawValue * (long)H.RawValue));
+    public FixedPoint32 Diameter => new((int)Math.Sqrt(W.RawValue * W.RawValue + H.RawValue * H.RawValue));
 
     /// <summary>Gets the center point.</summary>
     public (FixedPoint32 x, FixedPoint32 y) Center =>

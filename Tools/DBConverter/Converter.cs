@@ -152,12 +152,12 @@ internal sealed class Converter
     {
         Log.Instance.Info("Checking files");
 
-        IList<string> files1 = _fromDB.GetAllFilesLike();
-        IList<string> files2 = _toDB.GetAllFilesLike();
-        string[] files3 = files1.Except(files2).ToArray();
+        IList<FileData> files1 = _fromDB.GetAllFilesLike();
+        IList<FileData> files2 = _toDB.GetAllFilesLike();
+        FileData[] files3 = files1.Except(files2).ToArray();
         if (files3.Length > 0)
         {
-            throw new InvalidProgramException($"List of all Files is different {string.Join(",", files3)}");
+            throw new InvalidProgramException($"List of all Files is different {string.Join(",", files3.Select(f => f.ToString()))}");
         }
 
         IList<(string FileName, ProcessingInfos ProcessingInfo)> proc1 = _fromDB.GetAllProcessingInformation();
@@ -178,8 +178,9 @@ internal sealed class Converter
             throw new InvalidProgramException($"List of all file and modified dates is different {string.Join(",", fmd3)}");
         }
 
-        foreach (string fileName in files1)
+        foreach (FileData file in files1)
         {
+            string fileName = file.FileName;
             DateTimeOffset date1 = _fromDB.GetDateModified(fileName);
             DateTimeOffset date2 = _toDB.GetDateModified(fileName);
             if (date1 != date2)
@@ -204,7 +205,7 @@ internal sealed class Converter
             CheckConvertedData(fileName);
         }
 
-        foreach (string folder in files1.Select(Path.GetDirectoryName).Distinct())
+        foreach (string folder in files1.Select(f => Path.GetDirectoryName(f.FileName)).Distinct())
         {
             CheckFolder(folder);
         }
@@ -221,12 +222,12 @@ internal sealed class Converter
             throw new InvalidProgramException($"Num files do not match {num1} != {num2}");
         }
 
-        IList<string> files1 = _fromDB.GetFilesOfFolder(folder);
-        IList<string> files2 = _toDB.GetFilesOfFolder(folder);
-        string[] files3 = files1.Except(files2).ToArray();
+        IList<FileData> files1 = _fromDB.GetFilesOfFolder(folder);
+        IList<FileData> files2 = _toDB.GetFilesOfFolder(folder);
+        FileData[] files3 = files1.Except(files2).ToArray();
         if (files3.Length > 0)
         {
-            throw new InvalidProgramException($"List of Files of ${folder} is different {string.Join(",", files3)}");
+            throw new InvalidProgramException($"List of Files of ${folder} is different {string.Join(",", files3.Select(f => f.ToString()))}");
         }
     }
 
@@ -251,12 +252,12 @@ internal sealed class Converter
                 throw new InvalidProgramException($"Num files do not match {num1} != {num2}");
             }
 
-            IList<string> files1 = _fromDB.GetFilesOfYear(year);
-            IList<string> files2 = _toDB.GetFilesOfYear(year);
-            string[] files3 = files1.Except(files2).ToArray();
+            IList<FileData> files1 = _fromDB.GetFilesOfYear(year);
+            IList<FileData> files2 = _toDB.GetFilesOfYear(year);
+            FileData[] files3 = files1.Except(files2).ToArray();
             if (files3.Length > 0)
             {
-                throw new InvalidProgramException($"List of Files of Year={year} is different {string.Join(",", files3)}");
+                throw new InvalidProgramException($"List of Files of Year={year} is different {string.Join(",", files3.Select(f => f.ToString()))}");
             }
         }
     }
@@ -291,12 +292,12 @@ internal sealed class Converter
                 throw new InvalidProgramException($"Num files do not match {num1} != {num2}");
             }
 
-            IList<string> files1 = _fromDB.GetFilesOfPerson(personName);
-            IList<string> files2 = _toDB.GetFilesOfPerson(personName);
-            string[] files3 = files1.Except(files2).ToArray();
+            IList<FileData> files1 = _fromDB.GetFilesOfPerson(personName);
+            IList<FileData> files2 = _toDB.GetFilesOfPerson(personName);
+            FileData[] files3 = files1.Except(files2).ToArray();
             if (files3.Length > 0)
             {
-                throw new InvalidProgramException($"List of Files of Person={personName} is different {string.Join(",", files3)}");
+                throw new InvalidProgramException($"List of Files of Person={personName} is different {string.Join(",", files3.Select(f => f.ToString()))}");
             }
         }
     }
@@ -321,9 +322,9 @@ internal sealed class Converter
         foreach (string name in personNames1)
         {
             IEnumerable<FileAndPersonTag> personTags1 = _fromDB.GetFileAndPersonTagsOfPerson(name, visibleOnly)
-                .Select(f => new FileAndPersonTag(f.FileName, f.PersonTag.InvalidateId()));
+                .Select(f => new FileAndPersonTag(f.FileData, f.PersonTag.InvalidateId()));
             IEnumerable<FileAndPersonTag> personTags2 = _toDB.GetFileAndPersonTagsOfPerson(name, visibleOnly)
-                .Select(f => new FileAndPersonTag(f.FileName, f.PersonTag.InvalidateId()));
+                .Select(f => new FileAndPersonTag(f.FileData, f.PersonTag.InvalidateId()));
             FileAndPersonTag[] personTags3 = personTags1.Except(personTags2).ToArray();
             if (personTags3.Length > 0)
             {
@@ -354,12 +355,12 @@ internal sealed class Converter
                 throw new InvalidProgramException($"Num files do not match {num1} != {num2}");
             }
 
-            IList<string> files1 = _fromDB.GetFilesOfTag(tag);
-            IList<string> files2 = _toDB.GetFilesOfTag(tag);
-            string[] files3 = files1.Except(files2).ToArray();
+            IList<FileData> files1 = _fromDB.GetFilesOfTag(tag);
+            IList<FileData> files2 = _toDB.GetFilesOfTag(tag);
+            FileData[] files3 = files1.Except(files2).ToArray();
             if (files3.Length > 0)
             {
-                throw new InvalidProgramException($"List of Files of Tag={tag} is different {string.Join(",", files3)}");
+                throw new InvalidProgramException($"List of Files of Tag={tag} is different {string.Join(",", files3.Select(f => f.ToString()))}");
             }
         }
     }
@@ -387,12 +388,12 @@ internal sealed class Converter
                     throw new InvalidProgramException($"Num files do not match {num1} != {num2}");
                 }
 
-                IList<string> files1 = _fromDB.GetFilesOfAddress(address, true);
-                IList<string> files2 = _toDB.GetFilesOfAddress(address, true);
-                string[] files3 = files1.Except(files2).ToArray();
+                IList<FileData> files1 = _fromDB.GetFilesOfAddress(address, true);
+                IList<FileData> files2 = _toDB.GetFilesOfAddress(address, true);
+                FileData[] files3 = files1.Except(files2).ToArray();
                 if (files3.Length > 0)
                 {
-                    throw new InvalidProgramException($"List of Files of Address={address} is different {string.Join(",", files3)}");
+                    throw new InvalidProgramException($"List of Files of Address={address} is different {string.Join(",", files3.Select(f => f.ToString()))}");
                 }
             }
         }

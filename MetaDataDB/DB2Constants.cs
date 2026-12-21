@@ -22,77 +22,81 @@ namespace TCSystem.MetaDataDB;
 
 internal class DB2Constants
 {
+#region Internal
+
+    internal const string Version10 = "1.0";
+    internal const string Version11 = "1.1";
+    internal const string Version12 = "1.2";
+    internal const string Version13 = "1.3";
+    internal const string CurrentVersion = Version13;
+
+    internal const string TableKeyValues = "KeyValues";
+    internal const string TableFiles = "Files";
+    internal const string TablePersons = "Persons";
+    internal const string TableTags = "Tags";
+    internal const string TableLocations = "Locations";
+    internal const string TableFileData = "FileData";
+    internal const string TableFileFaces = "FileFaces";
+    internal const string TableFileTags = "FileTags";
+    internal const string TableFileLocations = "FileLocations";
+    internal const string TableNotThisPerson = "NotThisPerson";
+
+    internal const string IdKey = "Key";
+    internal const string IdValue = "Value";
+
+    internal const string IdFileId = "FileId";
+    internal const string IdTagId = "TagId";
+    internal const string IdPersonId = "PersonId";
+    internal const string IdLocationId = "LocationId";
+    internal const string IdFaceId = "FaceId";
+
+    internal const string IdFileName = "FileName";
+    internal const string IdDateModified = "DateModified";
+    internal const string IdProcessingInfo = "ProcessingInfo";
+
+    internal const string IdTag = "Tag";
+
+    internal const string IdCountry = "Country";
+    internal const string IdProvince = "Province";
+    internal const string IdCity = "City";
+    internal const string IdStreet = "Street";
+    internal const string IdLatitude = "Latitude";
+    internal const string IdLongitude = "Longitude";
+    internal const string IdAltitude = "Altitude";
+
+    internal const string IdName = "Name";
+    internal const string IdEmailDigest = "EmailDigest";
+    internal const string IdLiveId = "LiveId";
+    internal const string IdSourceId = "SourceId";
+
+    internal const string IdRectangleX = "RectangleX";
+    internal const string IdRectangleY = "RectangleY";
+    internal const string IdRectangleW = "RectangleW";
+    internal const string IdRectangleH = "RectangleH";
+    internal const string IdFaceMode = "FaceMode";
+    internal const string IdFaceQuality = "FaceQuality";
+    internal const string IdVisible = "Visible";
+    internal const string IdFaceDescriptor = "FaceDescriptor";
+
+    internal const string IdWidth = "Width";
+    internal const string IdHeight = "Height";
+    internal const string IdDateTaken = "DateTaken";
+    internal const string IdOrientation = "Orientation";
+
+    internal const char EscapeCharacter = '?';
+    internal const string LikeEscape = "ESCAPE '?'";
+
+    internal const string FilterDate = "Date";
+    internal const string FilterFaceId = "FaceId";
+    internal const string FilterFile = "File";
+    internal const string FilterLocation = "Location";
+    internal const string FilterName = "Name";
+    internal const string FilterTag = "Tag";
+    internal const string FilterNumPersons = "NumPersons";
+
+#endregion
+
 #region Protected
-
-    protected const string Version10 = "1.0";
-    protected const string Version11 = "1.1";
-    protected const string Version12 = "1.2";
-    protected const string Version13 = "1.3";
-    protected const string CurrentVersion = Version13;
-
-    protected const string TableKeyValues = "KeyValues";
-    protected const string TableFiles = "Files";
-    protected const string TablePersons = "Persons";
-    protected const string TableTags = "Tags";
-    protected const string TableLocations = "Locations";
-    protected const string TableFileData = "FileData";
-    protected const string TableFileFaces = "FileFaces";
-    protected const string TableFileTags = "FileTags";
-    protected const string TableFileLocations = "FileLocations";
-    protected const string TableNotThisPerson = "NotThisPerson";
-
-    protected const string IdKey = "Key";
-    protected const string IdValue = "Value";
-
-    protected const string IdFileId = "FileId";
-    protected const string IdTagId = "TagId";
-    protected const string IdPersonId = "PersonId";
-    protected const string IdLocationId = "LocationId";
-    protected const string IdFaceId = "FaceId";
-
-    protected const string IdFileName = "FileName";
-    protected const string IdDateModified = "DateModified";
-    protected const string IdProcessingInfo = "ProcessingInfo";
-
-    protected const string IdTag = "Tag";
-
-    protected const string IdCountry = "Country";
-    protected const string IdProvince = "Province";
-    protected const string IdCity = "City";
-    protected const string IdStreet = "Street";
-    protected const string IdLatitude = "Latitude";
-    protected const string IdLongitude = "Longitude";
-    protected const string IdAltitude = "Altitude";
-
-    protected const string IdName = "Name";
-    protected const string IdEmailDigest = "EmailDigest";
-    protected const string IdLiveId = "LiveId";
-    protected const string IdSourceId = "SourceId";
-
-    protected const string IdRectangleX = "RectangleX";
-    protected const string IdRectangleY = "RectangleY";
-    protected const string IdRectangleW = "RectangleW";
-    protected const string IdRectangleH = "RectangleH";
-    protected const string IdFaceMode = "FaceMode";
-    protected const string IdFaceQuality = "FaceQuality";
-    protected const string IdVisible = "Visible";
-    protected const string IdFaceDescriptor = "FaceDescriptor";
-
-    protected const string IdWidth = "Width";
-    protected const string IdHeight = "Height";
-    protected const string IdDateTaken = "DateTaken";
-    protected const string IdOrientation = "Orientation";
-
-    protected const char EscapeCharacter = '?';
-    protected const string LikeEscape = "ESCAPE '?'";
-
-    protected const string FilterDate = "Date";
-    protected const string FilterFaceId = "FaceId";
-    protected const string FilterFile = "File";
-    protected const string FilterLocation = "Location";
-    protected const string FilterName = "Name";
-    protected const string FilterTag = "Tag";
-    protected const string FilterNumPersons = "NumPersons";
 
     protected DB2Constants() { }
 

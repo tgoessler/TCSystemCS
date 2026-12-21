@@ -210,12 +210,12 @@ internal sealed class DB2Persons(DB2Instance _instance) : DB2Constants
         return existingPerson.Id;
     }
 
-    public IList<string> GetFilesOfPerson(string person)
+    public IList<FileData> GetFilesOfPerson(string person)
     {
         using (var command = new SqliteCommand())
         {
             command.Connection = _instance.Connection;
-            command.CommandText = $"SELECT DISTINCT {TableFiles}.{IdFileName} " +
+            command.CommandText = $"SELECT DISTINCT {DB2QueryHelper.SelectFileDataColumns} " +
                                   $"FROM {TableFileFaces} " +
                                   $"    INNER JOIN {TablePersons} ON {TablePersons}.{IdPersonId}={TableFileFaces}.{IdPersonId} " +
                                   $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileFaces}.{IdFileId} " +
@@ -225,13 +225,13 @@ internal sealed class DB2Persons(DB2Instance _instance) : DB2Constants
             command.Parameters.AddWithValue($"@{IdName}", person);
             using (SqliteDataReader reader = command.ExecuteReader())
             {
-                var fileNames = new List<string>();
+                var files = new List<FileData>();
                 while (reader.Read())
                 {
-                    fileNames.Add(reader.GetString(0));
+                    files.Add(DB2QueryHelper.ReadFileData(reader));
                 }
 
-                return fileNames;
+                return files;
             }
         }
     }
@@ -297,7 +297,7 @@ internal sealed class DB2Persons(DB2Instance _instance) : DB2Constants
             command.CommandText = "SELECT " +
                                   $"{TablePersons}.{IdPersonId}, {TablePersons}.{IdName}, {TablePersons}.{IdEmailDigest}, {TablePersons}.{IdLiveId}, {TablePersons}.{IdSourceId}, " +
                                   $"{IdFaceId}, {IdRectangleX}, {IdRectangleY}, {IdRectangleW}, {IdRectangleH}, {IdFaceMode}, {IdFaceQuality}, {IdVisible}, {IdFaceDescriptor}, " +
-                                  $"{TableFiles}.{IdFileName} " +
+                                  $"{DB2QueryHelper.SelectFileDataColumns} " +
                                   $"FROM {TableFileFaces} " +
                                   $"    INNER JOIN {TablePersons} ON {TablePersons}.{IdPersonId}={TableFileFaces}.{IdPersonId} " +
                                   $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileFaces}.{IdFileId} " +
@@ -314,7 +314,7 @@ internal sealed class DB2Persons(DB2Instance _instance) : DB2Constants
                     var personTag = ReadPersonTag(0, reader);
                     if (!visibleOnly || personTag.Face.Visible)
                     {
-                        fileAndPersonTags.Add(new(reader.GetString(14), personTag));
+                        fileAndPersonTags.Add(new(DB2QueryHelper.ReadFileData(reader, 14), personTag));
                     }
                 }
 
@@ -378,10 +378,11 @@ internal sealed class DB2Persons(DB2Instance _instance) : DB2Constants
             command.CommandText = "SELECT " +
                                   $"{TablePersons}.{IdPersonId}, {TablePersons}.{IdName}, {TablePersons}.{IdEmailDigest}, {TablePersons}.{IdLiveId}, {TablePersons}.{IdSourceId}, " +
                                   $"{IdFaceId}, {IdRectangleX}, {IdRectangleY}, {IdRectangleW}, {IdRectangleH}, {IdFaceMode}, {IdFaceQuality}, {IdVisible}, {IdFaceDescriptor}, " +
-                                  $"{TableFiles}.{IdFileName} " +
+                                  $"{DB2QueryHelper.SelectFileDataColumns} " +
                                   $"FROM {TableFileFaces} " +
                                   $"    INNER JOIN {TablePersons} ON {TablePersons}.{IdPersonId}={TableFileFaces}.{IdPersonId} " +
                                   $"    INNER JOIN {TableFiles} ON {TableFiles}.{IdFileId}={TableFileFaces}.{IdFileId} " +
+                                  $"    INNER JOIN {TableFileData} ON {TableFileData}.{IdFileId}={TableFileFaces}.{IdFileId} " +
                                   $"WHERE {IdFaceId}={faceId}{AddVisibleWhere(visibleOnly)};";
             command.Parameters.AddWithValue($"@{IdVisible}", visibleOnly ? 1 : 0);
 
@@ -390,7 +391,7 @@ internal sealed class DB2Persons(DB2Instance _instance) : DB2Constants
                 FileAndPersonTag fileAndPersonTag = null;
                 if (reader.HasRows && reader.Read())
                 {
-                    fileAndPersonTag = new(reader.GetString(14),
+                    fileAndPersonTag = new(DB2QueryHelper.ReadFileData(reader, 14),
                         ReadPersonTag(0, reader));
                 }
 

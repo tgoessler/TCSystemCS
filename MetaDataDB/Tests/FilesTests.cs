@@ -94,6 +94,49 @@ public class FilesTests : DBSetup
     }
 
     [Test]
+    public void GetAllFilesLike()
+    {
+        Assert.That(DBReadOnly.GetAllFilesLike().Count, Is.EqualTo(0));
+
+        DB.AddMetaData(TestData.ImageZero, DateTimeOffset.Now);
+        DB.AddMetaData(TestData.Image1, DateTimeOffset.Now);
+        DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
+
+        Assert.That(DBReadOnly.GetAllFilesLike(), Is.EqualTo(new[]
+        {
+            TestData.FileData2,
+            TestData.FileData1,
+            TestData.FileDataZero
+        }));
+        Assert.That(DBReadOnly.GetAllFilesLike("C:\\Photos\\Folder1"), Is.EqualTo(new[]
+        {
+            TestData.FileData1,
+            TestData.FileDataZero
+        }));
+        Assert.That(DBReadOnly.GetFilesOfFolder("C:\\Photos\\Folder2"), Is.EqualTo(new[]
+        {
+            TestData.FileData2
+        }));
+    }
+
+    [Test]
+    public void SearchForFiles()
+    {
+        DB.AddMetaData(TestData.ImageZero, DateTimeOffset.Now);
+        DB.AddMetaData(TestData.Image1, DateTimeOffset.Now);
+        DB.AddMetaData(TestData.Image2, DateTimeOffset.Now);
+
+        Assert.That(DBReadOnly.SearchForFiles("02 foto"), Is.EqualTo(new[]
+        {
+            TestData.FileData1
+        }));
+        Assert.That(DBReadOnly.SearchForFiles($"Tag={TestData.Tag3}"), Is.EqualTo(new[]
+        {
+            TestData.FileData2
+        }));
+    }
+
+    [Test]
     public void GetAllProcessingInformation()
     {
         Assert.That(DBReadOnly.GetAllProcessingInformation().Count, Is.EqualTo(0));
