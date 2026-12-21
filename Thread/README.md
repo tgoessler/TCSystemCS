@@ -2,8 +2,8 @@
 
 [![NuGet](https://img.shields.io/nuget/v/TCSystem.Thread.svg)](https://www.nuget.org/packages/TCSystem.Thread/)
 
-Concurrency helpers for queued worker execution, bounded parallel work, asynchronous update coordination, semaphore
-scopes, and wait handles.
+Concurrency helpers for queued worker execution, bounded parallel work, asynchronous update coordination, and semaphore
+scopes.
 
 ## Installation
 
@@ -18,7 +18,6 @@ dotnet add package TCSystem.Thread
 - Bounded multiple-task executor with wait and cancellation support
 - Async update helper and disposable update scopes
 - Synchronous and asynchronous `SemaphoreSlim` lock scopes
-- Awaitable `WaitHandle` extension
 
 Create the main abstractions through `TCSystem.Thread.Factory` rather than constructing implementation classes directly.
 

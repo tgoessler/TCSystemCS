@@ -24,10 +24,10 @@ Library projects target `netstandard2.1`, `net8.0`, and `net10.0`.
 
 ### Tools
 
-| Project                                                       | Purpose                                            | Target    |
-|---------------------------------------------------------------|----------------------------------------------------|-----------|
-| [TCSystem.Tools.DBConverter](Tools/DBConverter/README.md)     | Convert and validate a metadata database           | `net10.0` |
-| [TCSystem.Tools.TakeoutReader](Tools/TakeoutReader/README.md) | Import missing GPS coordinates from Google Takeout | `net10.0` |
+| Project                                                       | Purpose                                                            | Target    |
+|---------------------------------------------------------------|--------------------------------------------------------------------|-----------|
+| [TCSystem.Tools.DBConverter](Tools/DBConverter/README.md)     | Convert and validate a metadata database                           | `net10.0` |
+| [TCSystem.Tools.TakeoutReader](Tools/TakeoutReader/README.md) | Find and log candidate missing GPS coordinates from Google Takeout | `net10.0` |
 
 ### Unit Tests
 
@@ -111,7 +111,7 @@ The generated site is written to the ignored `docs/_site` directory. To build an
 dotnet docfx docs/docfx.json --serve
 ```
 
-The `docs.yml` workflow builds and deploys this site when changes reach `main`, and it can also be run manually. In the
+The `docs.yml` workflow builds and deploys this site when triggered manually. In the
 GitHub repository settings, select **GitHub Actions** as the Pages source. The published project site is
 `https://tgoessler.github.io/TCSystemCS/`.
 
@@ -157,7 +157,7 @@ target framework have already been built, append `--no-build --no-restore` for a
 
 ### Test Infrastructure
 
-All test projects use NUnit 4, NUnit3TestAdapter, Microsoft.NET.Test.Sdk, and Coverlet MSBuild. They target `net8.0` and
+All test projects use NUnit 5, NUnit3TestAdapter, Microsoft.NET.Test.Sdk, and Coverlet MSBuild. They target `net8.0` and
 `net10.0`; test source and naming conventions are defined in [CodingStyle.md](CodingStyle.md#tests).
 
 The regular `MetaDataDB` tests create isolated SQLite databases in the operating system's temporary directory and clean
@@ -199,6 +199,15 @@ Each tool README documents its arguments and data-safety considerations:
 See [SECURITY.md](SECURITY.md#dependency-vulnerability-checks) for the canonical vulnerability-audit command and
 security policy.
 
+### Project Statistics
+
+[STATISTICS.md](STATISTICS.md) records repository file counts, C# source size, `net8.0` test results, and merged Coverlet
+code coverage. Regenerate it from the repository root with:
+
+```powershell
+.\update-statistics.ps1
+```
+
 ### Clean Generated Build Output
 
 ```bash
@@ -228,12 +237,12 @@ CI version. Do not invoke `NugetPush` for an ordinary local build.
 | Workflow           | Trigger                             | Purpose                                                                      |
 |--------------------|-------------------------------------|------------------------------------------------------------------------------|
 | `analyze.yml`      | Push to `develop` or `main`; manual | Release build, `net8.0` tests with OpenCover output, and SonarCloud analysis |
-| `docs.yml`         | Push to `main`; manual              | Build the DocFX site and deploy it to GitHub Pages                           |
+| `docs.yml`         | Manual                              | Build the DocFX site and deploy it to GitHub Pages                           |
 | `dotnet.yml`       | Manual                              | Release restore and build validation                                         |
 | `nuget_deploy.yml` | Manual                              | Release build, full test matrix, package, and NuGet publish                  |
 
-CI runs on `windows-latest` with the .NET 10 SDK. Dependabot checks NuGet packages and GitHub Actions weekly and targets
-`develop`.
+`analyze.yml`, `dotnet.yml`, and `nuget_deploy.yml` run on `windows-latest`, and `docs.yml` runs on `ubuntu-latest`, all
+with the .NET 10 SDK. Dependabot checks NuGet packages (targeting `develop`) and GitHub Actions weekly.
 
 ## License
 

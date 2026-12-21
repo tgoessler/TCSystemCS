@@ -1,6 +1,6 @@
 # Project Statistics
 
-Snapshot generated on **2026-07-20 19:02 +02:00** from the repository working tree on branch `develop`, based on commit `1c9a126`.
+Snapshot generated on **2026-12-21 08:34 +01:00** from the repository working tree on branch `develop`, based on commit `39fcad2`.
 Untracked files other than this report and its generator, generated output, and ignored files are excluded from the source-size statistics.
 
 ## Repository overview
@@ -34,14 +34,14 @@ Untracked files other than this report and its generator, generated output, and 
 | Thread | Production | 13 | 472 | 282 | 168 | 922 |
 | Thread | Tests | 6 | 543 | 140 | 160 | 843 |
 | Tools/DBConverter | Production | 2 | 379 | 41 | 83 | 503 |
-| Tools/TakeoutReader | Production | 2 | 104 | 39 | 23 | 166 |
+| Tools/TakeoutReader | Production | 2 | 81 | 38 | 21 | 140 |
 | Util | Production | 4 | 75 | 97 | 30 | 202 |
 | Util | Tests | 4 | 208 | 76 | 49 | 333 |
-| **Production subtotal** |  | **68** | **6,206** | **2,035** | **1,528** | **9,769** |
+| **Production subtotal** |  | **68** | **6,183** | **2,034** | **1,526** | **9,743** |
 | **Test subtotal** |  | **42** | **3,979** | **860** | **994** | **5,833** |
-| **Total** |  | **110** | **10,185** | **2,895** | **2,522** | **15,602** |
+| **Total** |  | **110** | **10,162** | **2,894** | **2,520** | **15,576** |
 
-Test code is **64.12%** of production code by this physical code-line measure.
+Test code is **64.35%** of production code by this physical code-line measure.
 
 ## Test results
 
@@ -60,17 +60,17 @@ The skipped MetaDataDB converter tests require optional legacy database fixtures
 
 ## Code coverage
 
-Coverage was collected for `net8.0` with Coverlet 10.0.1 in OpenCover format. Results from all five test projects were merged by production module and coverage point; a point visited by any test suite is considered visited. Test assemblies are excluded.
+Coverage was collected for `net8.0` with Coverlet 10.1.1 in OpenCover format. Results from all five test projects were merged by production module and coverage point; a point visited by any test suite is considered visited. Test assemblies are excluded.
 
 | Production library | Line coverage | Branch coverage | Method coverage |
 |---|---:|---:|---:|
 | TCSystem.Gps | 88.10% (37/42) | 72.22% (13/18) | 84.62% (11/13) |
 | TCSystem.Logging | 15.91% (14/88) | 10.53% (4/38) | 22.22% (6/27) |
 | TCSystem.MetaData | 88.08% (717/814) | 72.38% (262/362) | 91.00% (263/289) |
-| TCSystem.MetaDataDB | 85.01% (1,440/1,694) | 66.50% (272/409) | 87.63% (170/194) |
+| TCSystem.MetaDataDB | 85.01% (1,440/1,694) | 68.86% (272/395) | 87.63% (170/194) |
 | TCSystem.Thread | 89.35% (151/169) | 76.32% (29/38) | 95.12% (39/41) |
-| TCSystem.Util | 100.00% (17/17) | 100.00% (10/10) | 100.00% (5/5) |
-| **Combined libraries** | **84.14% (2,376/2,824)** | **67.43% (590/875)** | **86.82% (494/569)** |
+| TCSystem.Util | 100.00% (17/17) | 100.00% (8/8) | 100.00% (5/5) |
+| **Combined libraries** | **84.14% (2,376/2,824)** | **68.45% (588/859)** | **86.82% (494/569)** |
 
 The coverage scope is the six production libraries loaded by the test suites. The two command-line tools have no dedicated test projects and were not instrumented, so they are excluded from the combined percentage rather than counted as 0%. Logging has no dedicated test project; its reported coverage comes from execution through Thread and MetaDataDB tests. Coverlet "line coverage" is based on instrumented sequence points and is not the same denominator as physical source lines above.
 
@@ -93,8 +93,8 @@ dotnet test <test-project> --configuration Release --framework net8.0 `
 
 Environment used:
 
-- .NET SDK `10.0.300`
-- .NET runtime `8.0.27`
-- Coverlet MSBuild `10.0.1`
+- .NET SDK `11.0.100`
+- .NET runtime `8.0.34`
+- Coverlet MSBuild `10.1.1`
 
 Source-size statistics are calculated from `git ls-files '*.cs'`; files under `bin/` and `obj/` are not tracked and therefore are not included.
